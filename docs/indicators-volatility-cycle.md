@@ -24,7 +24,7 @@ instruments without normalizing.
 
 ```python
 import polars as pl
-from polars_ta import atr, true_range
+from polars_talibs import atr, true_range
 
 ohlc.with_columns(
     true_range("high", "low", "close").alias("tr"),
@@ -87,7 +87,7 @@ match the bar size: 252 for daily, 52 for weekly, 12 for monthly. The result is
 a fraction, so `0.25` means 25% a year.
 
 This is the indicator Tulip Indicators calls `volatility`. It carries a longer
-name here so that it does not shadow the `polars_ta.volatility` subpackage.
+name here so that it does not shadow the `polars_talibs.volatility` subpackage.
 
 **Warm-up.** $n$: one row for the return and $n-1$ for the deviation.
 
@@ -99,7 +99,7 @@ name here so that it does not shadow the `polars_ta.volatility` subpackage.
 
 TA-Lib derives `ht_dcperiod`, `ht_dcphase`, `ht_phasor`, `ht_sine`,
 `ht_trendmode`, `ht_trendline`, and `mama` from a single recursion, and so does
-`polars_ta` — `polars_ta/_hilbert.py` runs it once and each public indicator
+`polars_talibs` — `polars_talibs/_hilbert.py` runs it once and each public indicator
 selects the series it needs.
 
 The chain is: a four-period weighted smoother of price; a six-tap Hilbert

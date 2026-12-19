@@ -9,7 +9,7 @@ These guidelines apply to all work in this repository.
 
 ## Project Layout
 
-- `src/polars_ta/`: indicators grouped by chart placement (`overlay/`, `momentum/`, `volume/`, `volatility/`, `cycle/`, `returns/`), plus private `_common.py` and `_hilbert.py`.
+- `src/polars_talibs/`: indicators grouped by chart placement (`overlay/`, `momentum/`, `volume/`, `volatility/`, `cycle/`, `returns/`), plus private `_common.py` and `_hilbert.py`.
 - `tests/`: pytest suite mirroring the source groups; shared helpers in `_assertions.py` and `_data.py`.
 - `docs/`: indicator reference pages, starting at `indicators.md`.
 - `examples/`: runnable quick-start scripts.

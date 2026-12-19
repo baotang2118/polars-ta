@@ -3,7 +3,7 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "polars-ta"
+name = "polars-talibs"
 version = "2.0.0"
 description = "Technical indicators for Polars DataFrames."
 readme = "README.md"
@@ -22,7 +22,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/polars_ta"]
+packages = ["src/polars_talibs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,4 +1,4 @@
-# polars-ta
+# polars-talibs
 
 A Python technical-indicator library designed around Polars.
 
@@ -6,10 +6,10 @@ A Python technical-indicator library designed around Polars.
 [![CI](https://github.com/baotang2118/polars-ta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/baotang2118/polars-ta/actions/workflows/ci.yml)
 
 <!-- PyPI Version -->
-[![PyPI Version](https://img.shields.io/pypi/v/polars-ta.svg?logo=pypi&logoColor=white)](https://pypi.org/project/polars-ta/)
+[![PyPI Version](https://img.shields.io/pypi/v/polars-talibs.svg?logo=pypi&logoColor=white)](https://pypi.org/project/polars-talibs/)
 
 <!-- Python Versions -->
-[![Python Versions](https://img.shields.io/pypi/pyversions/polars-ta.svg?logo=python&logoColor=white)](https://pypi.org/project/polars-ta/)
+[![Python Versions](https://img.shields.io/pypi/pyversions/polars-talibs.svg?logo=python&logoColor=white)](https://pypi.org/project/polars-talibs/)
 
 <!-- License -->
 [![License](https://img.shields.io/github/license/baotang2118/polars-ta.svg)](LICENSE)
@@ -22,7 +22,21 @@ A Python technical-indicator library designed around Polars.
 
 ### 1. Install
 
-The library requires Python 3.12+ and depends on `polars`. From a clone of the repository:
+The library requires Python 3.12+ and depends on `polars`.
+
+Install the distribution from PyPI:
+
+```sh
+pip install polars-talibs
+```
+
+The PyPI distribution name and Python import name are aligned:
+
+```python
+import polars_talibs
+```
+
+Or, from a clone of the repository:
 
 ```sh
 uv sync        # or: pip install .
@@ -39,7 +53,7 @@ Indicators read plain columns, so any DataFrame with the right price columns wor
 ```python
 import polars as pl
 
-from polars_ta import ema, sma
+from polars_talibs import ema, sma
 
 # 1. Build a frame. In practice use pl.read_csv("prices.csv") or pl.read_parquet(...).
 prices = pl.DataFrame(
@@ -103,7 +117,7 @@ Swap `prices` for `prices.lazy()` and add `.collect()` at the end. Polars then o
 ```python
 import polars as pl
 
-from polars_ta import ema, sma
+from polars_talibs import ema, sma
 
 # Build a lazy frame. In practice use pl.scan_csv(...) or pl.scan_parquet(...).
 prices = pl.LazyFrame(
@@ -151,7 +165,7 @@ Indicators needing several price columns take them positionally in TA-Lib's orde
 
 ```python
 import polars as pl
-from polars_ta import atr, bbands, macd, rsi, sma
+from polars_talibs import atr, bbands, macd, rsi, sma
 
 n = 40
 close = [100 + i * 0.5 + (i % 5) * 1.3 for i in range(n)]
@@ -343,10 +357,10 @@ Formulas, warm-up lengths, and shared conventions are in the [indicator referenc
 
 ## Candlestick patterns
 
-`polars_ta.pattern` holds all 61 of TA-Lib's candlestick recognisers, from `cdl2crows` to `cdlxsidegap3methods`. Each takes the four price columns and returns an `Int32` column: `0` where the formation is absent, `100` for a bullish reading, `-100` for a bearish one, and null during the warm-up. `cdlhikkake` and `cdlhikkakemod` add `±200` for a later bar that confirms an earlier reading.
+`polars_talibs.pattern` holds all 61 of TA-Lib's candlestick recognisers, from `cdl2crows` to `cdlxsidegap3methods`. Each takes the four price columns and returns an `Int32` column: `0` where the formation is absent, `100` for a bullish reading, `-100` for a bearish one, and null during the warm-up. `cdlhikkake` and `cdlhikkakemod` add `±200` for a later bar that confirms an earlier reading.
 
 ```python
-from polars_ta import cdlengulfing, cdlhammer, cdlmorningstar
+from polars_talibs import cdlengulfing, cdlhammer, cdlmorningstar
 
 out = bars.with_columns(
     cdlengulfing("open", "high", "low", "close").alias("engulfing"),

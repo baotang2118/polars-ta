@@ -24,7 +24,7 @@ $100 - \dfrac{100}{1 + \bar{G}_t/\bar{L}_t}$ but has no division by zero when
 there were no losses.
 
 ```python
-from polars_ta import rsi
+from polars_talibs import rsi
 
 df.with_columns(rsi("close", 14).alias("rsi_14"))
 ```
@@ -78,7 +78,7 @@ $$\mathrm{MFI}_t = 100 \cdot \frac{\sum_{i=0}^{n-1} \mathrm{MF}^{+}_{t-i}}
 Note that unlike RSI, MFI uses plain **rolling sums**, not Wilder smoothing.
 
 ```python
-from polars_ta import mfi
+from polars_talibs import mfi
 
 df.with_columns(mfi("high", "low", "close", "volume", 14).alias("mfi_14"))
 ```
@@ -91,13 +91,13 @@ expressions.
 **Degenerate windows.** A window that received no money flow at all — flat
 typical prices, or zero volume throughout — reports **0.0**, following TA-Lib.
 This differs from `rsi`, which reports `50.0`; the two libraries' conventions
-genuinely diverge here, and `polars_ta` matches each one.
+genuinely diverge here, and `polars_talibs` matches each one.
 
 **Null handling.** A null in any of the four inputs makes that bar's flow
 unknown, which blanks the $n$ windows overlapping it.
 
 **Difference from TA-Lib.** TA-Lib treats a typical-price move as "no movement"
-when it falls inside a relative epsilon dead-zone. `polars_ta` compares against
+when it falls inside a relative epsilon dead-zone. `polars_talibs` compares against
 exact zero instead, so the two can differ only for moves at float-rounding
 scale.
 
@@ -124,7 +124,7 @@ what charting packages normally plot. %D is the signal line, drawn over %K.
 
 ```python
 import polars as pl
-from polars_ta import stoch
+from polars_talibs import stoch
 
 ohlc.with_columns(stoch("high", "low", "close", 5, 3, 3).alias("st")).unnest("st")
 ```
@@ -178,7 +178,7 @@ land in $[-100, 100]$; readings outside that band are the conventional
 overbought/oversold signals. Unlike RSI or MFI, CCI is **unbounded**.
 
 ```python
-from polars_ta import cci
+from polars_talibs import cci
 
 ohlc.with_columns(cci("high", "low", "close", 14).alias("cci_14"))
 ```

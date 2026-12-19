@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import HIGH, LOW, constant, ramp_up
 from pytest import mark, raises
 
-from polars_ta import beta, correl
+from polars_talibs import beta, correl
 
 LENGTH: int = 28
 BARS: pl.DataFrame = pl.DataFrame({"high": HIGH[:LENGTH], "low": LOW[:LENGTH]})

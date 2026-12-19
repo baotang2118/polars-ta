@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, constant, ramp_up
 from pytest import mark, raises
 
-from polars_ta import stddev, var, zscore
+from polars_talibs import stddev, var, zscore
 
 LENGTH: int = 28
 BARS: pl.DataFrame = pl.DataFrame({"close": CLOSE[:LENGTH]})

@@ -2,12 +2,12 @@
 
 Statistical measures summarise a window of values rather than reading price
 action: they fit a line, measure a spread, or compare two series. They live in
-`polars_ta.statistic` and are re-exported from the package root. See
+`polars_talibs.statistic` and are re-exported from the package root. See
 [indicators.md](indicators.md) for the conventions every function here shares.
 
 ## Dispersion
 
-`polars_ta.statistic.dispersion`.
+`polars_talibs.statistic.dispersion`.
 
 ### `var(column, window=5)`
 
@@ -67,7 +67,7 @@ TA-Lib has no `ZSCORE`.
 
 ## Correlation
 
-`polars_ta.statistic.correlation`.
+`polars_talibs.statistic.correlation`.
 
 ### `correl(first, second, window=30)`
 
@@ -109,7 +109,7 @@ the conventional one: the denominator is always the spread of `market`.
 
 ## Linear regression
 
-`polars_ta.statistic.regression`. All five fit the same least-squares line
+`polars_talibs.statistic.regression`. All five fit the same least-squares line
 through the window, with the oldest bar at `x = 0` and the newest at
 `x = window - 1`, and differ only in what they read off it. `window` must be at
 least `2`; one point does not determine a line.

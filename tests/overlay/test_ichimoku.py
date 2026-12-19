@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, constant, frame, frame_from, with_null
 from pytest import approx, mark, raises
 
-from polars_ta import ichimoku
+from polars_talibs import ichimoku
 
 # Frozen expectations for ichimoku(3, 6, 12, 6): warm-up plus the first live bars.
 # fmt: off

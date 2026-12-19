@@ -7,7 +7,7 @@ Run with:
 
 import polars as pl
 
-from polars_ta import ema, sma
+from polars_talibs import ema, sma
 
 # 1. Build a lazy frame. In practice use pl.scan_csv(...) or pl.scan_parquet(...).
 prices = pl.LazyFrame(

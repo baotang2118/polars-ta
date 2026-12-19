@@ -1,16 +1,16 @@
 # Indicator Reference: Conventions and Overlays
 
-Formulas and conventions for every indicator implemented in `polars_ta`.
+Formulas and conventions for every indicator implemented in `polars_talibs`.
 Indicators are grouped by how they are charted: *overlay* indicators share the
 price axis, *momentum* oscillators occupy a separate pane, *volume* indicators
 weight movement by how much traded, *volatility* indicators measure the size of
 movement, *cycle* indicators measure its rhythm, and *returns* restate price on
 a percentage scale. Two further groups are not chart placements at all:
 *statistics* summarise a window of values, and *patterns* score the shape of
-recent bars. Each group is a subpackage (`polars_ta.overlay`,
-`polars_ta.momentum`, `polars_ta.volume`, `polars_ta.volatility`,
-`polars_ta.cycle`, `polars_ta.returns`, `polars_ta.statistic`,
-`polars_ta.pattern`), and every public indicator is also re-exported from the
+recent bars. Each group is a subpackage (`polars_talibs.overlay`,
+`polars_talibs.momentum`, `polars_talibs.volume`, `polars_talibs.volatility`,
+`polars_talibs.cycle`, `polars_talibs.returns`, `polars_talibs.statistic`,
+`polars_talibs.pattern`), and every public indicator is also re-exported from the
 package root.
 
 The reference is organized as an index and shared conventions, followed by nine focused formula pages. The detail pages are grouped to keep related indicators together and generally cover 10–15 functions.
