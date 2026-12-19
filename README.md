@@ -30,6 +30,8 @@ Install the distribution from PyPI:
 pip install polars-talibs
 ```
 
+The current package release is `2.0.1`.
+
 The PyPI distribution name and Python import name are aligned:
 
 ```python
