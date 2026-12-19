@@ -6,7 +6,7 @@ from _assertions import assert_values_equal
 from _data import HAND_CHECKED
 from pytest import mark, raises
 
-from polars_ta import dema, ema, sma, tema, wma
+from polars_talibs import dema, ema, sma, tema, wma
 
 # The literal expectations below were worked out against this exact series.
 VALUES: list[float] = HAND_CHECKED[:8]

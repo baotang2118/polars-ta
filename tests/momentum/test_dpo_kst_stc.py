@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HAND_CHECKED, constant, frame, ramp_up
 from pytest import approx, mark, raises
 
-from polars_ta import dpo, kst, stc
+from polars_talibs import dpo, kst, stc
 
 LENGTH: int = 60
 BARS: pl.DataFrame = frame(close=CLOSE[:LENGTH])

@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, constant, frame, ramp_down, ramp_up
 from pytest import approx, mark, raises
 
-from polars_ta import cmo, rsi, stochf, stochrsi, willr
+from polars_talibs import cmo, rsi, stochf, stochrsi, willr
 
 VALUES: list[float] = CLOSE[:60]
 

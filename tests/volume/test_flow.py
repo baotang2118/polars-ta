@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, VOLUME, constant, frame, ramp_up
 from pytest import approx, mark, raises
 
-from polars_ta import ad, adosc, cmf, obv
+from polars_talibs import ad, adosc, cmf, obv
 
 LENGTH: int = 60
 BARS: pl.DataFrame = frame(high=HIGH[:LENGTH], low=LOW[:LENGTH], close=CLOSE[:LENGTH])

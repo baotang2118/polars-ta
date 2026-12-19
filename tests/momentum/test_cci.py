@@ -14,8 +14,8 @@ from _data import (
 )
 from pytest import approx, mark, raises
 
-from polars_ta import cci
-from polars_ta.momentum.cci import CCI_SCALE
+from polars_talibs import cci
+from polars_talibs.momentum.cci import CCI_SCALE
 
 # Frozen expectations: the warm-up plus the first live bars.
 # fmt: off

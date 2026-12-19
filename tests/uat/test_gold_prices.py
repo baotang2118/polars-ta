@@ -16,7 +16,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-from polars_ta import (
+from polars_talibs import (
     ad,
     adosc,
     adx,

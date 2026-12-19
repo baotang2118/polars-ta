@@ -14,7 +14,7 @@ price change only as fast as that change enters and then leaves the window.
 
 ```python
 import polars as pl
-from polars_ta import sma
+from polars_talibs import sma
 
 df = pl.DataFrame({"close": [1.0, 3.0, 2.0, 6.0, 5.0]})
 df.with_columns(sma("close", 3).alias("sma_3"))
@@ -49,7 +49,7 @@ still forgetting a value completely once it leaves the window — unlike an EMA,
 whose weights never reach zero.
 
 ```python
-from polars_ta import wma
+from polars_talibs import wma
 
 df.with_columns(wma("close", 3).alias("wma_3"))
 ```
@@ -87,7 +87,7 @@ $0 < \alpha \le 1$. Larger $\alpha$ means faster response to new values;
 $\alpha = 1$ reduces the EMA to the input itself.
 
 Because the recursion has no natural starting point, implementations differ in
-how they seed it. `polars_ta` exposes all three common conventions through the
+how they seed it. `polars_talibs` exposes all three common conventions through the
 `mode` argument.
 
 ### `mode="talib"` (default)
@@ -102,7 +102,7 @@ This matches TA-Lib's `EMA` and the default of the pandas-based indicator
 libraries listed in `KNOWLEDGE.md`.
 
 ```python
-from polars_ta import ema
+from polars_talibs import ema
 
 df.with_columns(ema("close", 3).alias("ema_3"))
 ```
@@ -171,7 +171,7 @@ Both passes use the same $n$ and the same $\alpha$. The result is faster than a
 plain EMA at the cost of overshooting sharp moves.
 
 ```python
-from polars_ta import dema
+from polars_talibs import dema
 
 df.with_columns(dema("close", 3).alias("dema_3"))
 ```
@@ -209,7 +209,7 @@ The coefficients $3, -3, 1$ come from expanding $1 - (1 - E)^3$, where $E$ is
 the EMA operator; DEMA is the same expansion truncated at two terms.
 
 ```python
-from polars_ta import tema
+from polars_talibs import tema
 
 df.with_columns(tema("close", 3).alias("tema_3"))
 ```
@@ -412,7 +412,7 @@ crossings with `mama` are the usual signal. Returns a struct of `mama`/`fama`.
 
 ## MA and MAVP — Dispatched Moving Averages
 
-`ma(column, window, ma_type=...)` selects one of `polars_ta.MA_TYPES` at
+`ma(column, window, ma_type=...)` selects one of `polars_talibs.MA_TYPES` at
 runtime: `"sma"`, `"ema"`, `"wma"`, `"dema"`, `"tema"`, `"trima"`, `"kama"`,
 `"mama"`, `"t3"`. Each keeps its own defaults and its own warm-up; `"mama"`
 returns the MAMA line and ignores `window`, as TA-Lib does.

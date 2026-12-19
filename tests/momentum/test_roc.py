@@ -6,7 +6,7 @@ from _assertions import assert_values_equal
 from _data import HAND_CHECKED, constant, with_null
 from pytest import mark, raises
 
-from polars_ta import mom, roc, rocp, rocr, rocr100
+from polars_talibs import mom, roc, rocp, rocr, rocr100
 
 VALUES: list[float] = HAND_CHECKED
 
