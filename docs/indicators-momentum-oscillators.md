@@ -17,11 +17,16 @@ Both are smoothed with **Wilder's moving average** — an EMA with
 $\alpha = 1/n$ — seeded with the mean of the first $n$ changes:
 
 $$\bar{G}_t = \frac{(n-1)\,\bar{G}_{t-1} + G_t}{n}, \qquad
-\mathrm{RSI}_t = 100 \cdot \frac{\bar{G}_t}{\bar{G}_t + \bar{L}_t}$$
+\bar{L}_t = \frac{(n-1)\,\bar{L}_{t-1} + L_t}{n}$$
 
-That last form is algebraically identical to the more familiar
-$100 - \dfrac{100}{1 + \bar{G}_t/\bar{L}_t}$ but has no division by zero when
-there were no losses.
+$$\mathrm{RSI}_t = \begin{cases}
+100 \cdot \dfrac{\bar{G}_t}{\bar{G}_t + \bar{L}_t} & \text{if } \bar{G}_t + \bar{L}_t > 0 \\[2mm]
+50.0 & \text{otherwise}
+\end{cases}$$
+
+That ratio form is algebraically identical to
+$100 - \dfrac{100}{1 + \bar{G}_t/\bar{L}_t}$ without dividing by zero when
+$\bar{L}_t = 0$.
 
 ```python
 from polars_talibs import rsi
@@ -35,32 +40,40 @@ published value and TA-Lib.
 **Warm-up.** $n$ leading nulls — one row lost to the difference, then $n$
 changes needed for the seed. This matches the TA-Lib `RSI` lookback.
 
-**Degenerate windows.** When neither a gain nor a loss has been seen, the ratio
-is $0/0$ and `rsi` reports the neutral **50.0**. TA-Lib changed this from `0.0`
-to `50.0` precisely because zero reads as "extremely oversold".
+**Degenerate windows.** When neither a gain nor a loss has been seen, `rsi`
+reports the neutral **50.0** (matching TA-Lib).
 
 **Null handling.** Inherited from `ema`: a null delays the seed to the first
 complete, null-free window.
 
 **Implementation.** `diff` then `clip` to split gains from losses — `clip`
 preserves nulls, whereas a `when/otherwise` chain would turn the leading null
-into `0.0` and shorten the warm-up. Each side is smoothed by calling the public
-`ema` with `alpha=1/window`, which reuses the existing TA-Lib seeding rule
-rather than reimplementing Wilder's recursion.
+into `0.0` and shorten the warm-up. Each side is smoothed with `ema(..., alpha=1/window)`.
+
+**Source / Reference.** Wilder, *New Concepts in Technical Trading Systems* (1978); TA-Lib `RSI` (`ta_RSI.c`).
 
 ### CMO — Chande Momentum Oscillator
 
 The same Wilder-smoothed gains and losses as the RSI, but centred on zero:
 
-$$\mathrm{CMO}_t = 100 \cdot \frac{\bar{G}_t - \bar{L}_t}{\bar{G}_t + \bar{L}_t}$$
+$$\mathrm{CMO}_t = \begin{cases}
+100 \cdot \dfrac{\bar{G}_t - \bar{L}_t}{\bar{G}_t + \bar{L}_t} & \text{if } \bar{G}_t + \bar{L}_t > 0 \\[2mm]
+0.0 & \text{otherwise}
+\end{cases}$$
 
 Away from a flat window this is exactly $2\,\mathrm{RSI}_t - 100$. A window with
-neither a gain nor a loss reports **0.0** — note that the RSI reports `50.0` in
-the same situation; both match TA-Lib and should not be harmonized.
+neither a gain nor a loss reports **0.0** — matching TA-Lib (whereas `rsi`
+reports `50.0`).
+
+> **Canonical / TA-Lib note.** Chande's original textbook formulation uses
+> rolling **sums** of gains and losses over $n$ bars rather than Wilder's
+> smoothing; TA-Lib's `CMO` uses Wilder's smoothing (matching this library).
+
+**Source / Reference.** Chande & Kroll, *The New Technical Trader* (1994); TA-Lib `CMO` (`ta_CMO.c`).
 
 ### MFI — Money Flow Index
 
-A volume-weighted RSI. Each bar gets a typical price and a money flow:
+A volume-weighted RSI. Each bar gets a typical price and a raw money flow:
 
 $$\mathrm{TP}_t = \frac{H_t + L_t + C_t}{3}, \qquad
 \mathrm{MF}_t = \mathrm{TP}_t \cdot V_t$$
@@ -72,10 +85,13 @@ $$\mathrm{MF}^{+}_t = \begin{cases} \mathrm{MF}_t & \mathrm{TP}_t > \mathrm{TP}_
 \qquad
 \mathrm{MF}^{-}_t = \begin{cases} \mathrm{MF}_t & \mathrm{TP}_t < \mathrm{TP}_{t-1} \\ 0 & \text{otherwise} \end{cases}$$
 
-$$\mathrm{MFI}_t = 100 \cdot \frac{\sum_{i=0}^{n-1} \mathrm{MF}^{+}_{t-i}}
-{\sum_{i=0}^{n-1} \mathrm{MF}^{+}_{t-i} + \sum_{i=0}^{n-1} \mathrm{MF}^{-}_{t-i}}$$
+$$\mathrm{MFI}_t = \begin{cases}
+100 \cdot \dfrac{\sum_{i=0}^{n-1} \mathrm{MF}^{+}_{t-i}}
+{\sum_{i=0}^{n-1} \mathrm{MF}^{+}_{t-i} + \sum_{i=0}^{n-1} \mathrm{MF}^{-}_{t-i}} & \text{if denominator} > 0 \\[2mm]
+0.0 & \text{otherwise}
+\end{cases}$$
 
-Note that unlike RSI, MFI uses plain **rolling sums**, not Wilder smoothing.
+Unlike RSI, MFI uses plain **rolling sums**, not Wilder smoothing.
 
 ```python
 from polars_talibs import mfi
@@ -83,44 +99,35 @@ from polars_talibs import mfi
 df.with_columns(mfi("high", "low", "close", "volume", 14).alias("mfi_14"))
 ```
 
-The four inputs are positional, in TA-Lib's order. They may be column names or
-expressions.
-
 **Warm-up.** $n$ leading nulls, matching the TA-Lib `MFI` lookback.
 
-**Degenerate windows.** A window that received no money flow at all — flat
-typical prices, or zero volume throughout — reports **0.0**, following TA-Lib.
-This differs from `rsi`, which reports `50.0`; the two libraries' conventions
-genuinely diverge here, and `polars_talibs` matches each one.
+**Degenerate windows.** A window with no money flow reports **0.0**, following
+TA-Lib.
 
-**Null handling.** A null in any of the four inputs makes that bar's flow
-unknown, which blanks the $n$ windows overlapping it.
+**Null handling.** A null in any of the four inputs blanks the $n$ overlapping
+windows.
 
 **Difference from TA-Lib.** TA-Lib treats a typical-price move as "no movement"
-when it falls inside a relative epsilon dead-zone. `polars_talibs` compares against
-exact zero instead, so the two can differ only for moves at float-rounding
-scale.
+when it falls inside a relative epsilon dead-zone. `polars_talibs` compares
+against exact zero instead.
 
-### STOCH — Stochastic Oscillator
+**Source / Reference.** Quong & Soudack (1989); StockCharts ChartSchool; TA-Lib `MFI` (`ta_MFI.c`).
+
+### STOCH — Stochastic Oscillator (Slow)
 
 Where the close sits inside its recent high/low range, as a percentage. Raw
-fast %K is
+fast %K is:
 
-$$
-\mathrm{FastK}_t = 100 \cdot
-\frac{C_t - \min(L_{t-n+1 \ldots t})}{\max(H_{t-n+1 \ldots t}) - \min(L_{t-n+1 \ldots t})}
-$$
+$$\mathrm{FastK}_t = \begin{cases}
+100 \cdot \dfrac{C_t - \min_{i<f} L_{t-i}}{\max_{i<f} H_{t-i} - \min_{i<f} L_{t-i}} & \text{if } \max_{i<f} H_{t-i} > \min_{i<f} L_{t-i} \\[2mm]
+0.0 & \text{otherwise}
+\end{cases}$$
 
-with $n$ = `fastk_period`. Raw fast %K is noisy, so it is smoothed twice, each
-time with a simple moving average:
+with $f$ = `fastk_period`. Raw fast %K is smoothed twice with simple moving
+averages:
 
-$$
-\%K = \mathrm{SMA}(\mathrm{FastK},\ \texttt{slowk\_period}), \qquad
-\%D = \mathrm{SMA}(\%K,\ \texttt{slowd\_period})
-$$
-
-`stoch` returns these *slow* lines, which is what TA-Lib's `STOCH` returns and
-what charting packages normally plot. %D is the signal line, drawn over %K.
+$$\%K_t = \mathrm{SMA}_k(\mathrm{FastK})_t, \qquad
+\%D_t = \mathrm{SMA}_d(\%K)_t$$
 
 ```python
 import polars as pl
@@ -129,38 +136,52 @@ from polars_talibs import stoch
 ohlc.with_columns(stoch("high", "low", "close", 5, 3, 3).alias("st")).unnest("st")
 ```
 
-The result is a **struct** with fields `k` and `d`, both in $[0, 100]$.
+Returns a **struct** with fields `k` and `d`, both in $[0, 100]$.
 
-**Warm-up.** $(f - 1) + (k - 1) + (d - 1)$ leading nulls, where $f$, $k$, and
-$d$ are `fastk_period`, `slowk_period`, and `slowd_period`, respectively. This
-matches the TA-Lib lookback. Both fields start on that same row: `k` is held
-back until `d` exists, because TA-Lib emits the two lines aligned.
+**Warm-up.** $(f - 1) + (k - 1) + (d - 1)$ leading nulls, matching TA-Lib. Both
+fields start on that same row.
 
-**Degenerate windows.** A window whose high equals its low has no range to
-divide by; that bar's raw %K is **0.0**, following TA-Lib.
+**Source / Reference.** George Lane (1950s); Murphy, *Technical Analysis of the Financial Markets* (1999); TA-Lib `STOCH` (`ta_STOCH.c`).
 
-**Null handling.** A null in any input blanks the windows overlapping it, and
-that gap then propagates through both smoothing passes.
+### STOCHF — Stochastic Fast Oscillator
 
-**Implementation.** `rolling_min` and `rolling_max` with `min_samples`, then two
-`rolling_mean` passes. Because `min_samples` does not count nulls, the warm-up
-and the null propagation both fall out of the rolling calls.
+The unsmoothed fast pair using `fastk_period` ($f$) and `fastd_period` ($d$):
 
-### STOCHF, STOCHRSI, and WILLR
+$$\mathrm{FastK}_t = 100 \cdot
+\frac{C_t - \min_{i<f} L_{t-i}}{\max_{i<f} H_{t-i} - \min_{i<f} L_{t-i}},
+\qquad
+\mathrm{FastD}_t = \mathrm{SMA}_d(\mathrm{FastK})_t$$
 
-`stochf` is the unsmoothed pair: raw fast %K, and a single SMA pass for fast %D.
-`stoch` smooths %K once more before reporting it.
+Flat ranges report `0.0`. Warm-up is $(f - 1) + (d - 1)$ leading nulls.
 
-`stochrsi` applies `stochf` to the RSI instead of to price, using the RSI as
-high, low, and close alike. The RSI rarely reaches its own extremes, so reading
-where it sits inside its recent range is far more sensitive than its level.
+**Source / Reference.** George Lane (1950s); TA-Lib `STOCHF` (`ta_STOCHF.c`).
 
-`willr` is the mirror of raw fast %K on a $[-100, 0]$ scale:
+### STOCHRSI — Stochastic Relative Strength Index
 
-$$\mathrm{WILLR}_t = -100 \cdot
-\frac{\max_{i<n} H_{t-i} - C_t}{\max_{i<n} H_{t-i} - \min_{i<n} L_{t-i}}$$
+Applies `stochf` to the `rsi` series $R_t = \mathrm{RSI}_n(P)_t$, using $R_t$ as
+high, low, and close alike:
 
-A flat range reports `0.0`, as in TA-Lib.
+$$\mathrm{FastK}^{\mathrm{RSI}}_t = 100 \cdot
+\frac{R_t - \min_{i<f} R_{t-i}}{\max_{i<f} R_{t-i} - \min_{i<f} R_{t-i}},
+\qquad
+\mathrm{FastD}^{\mathrm{RSI}}_t = \mathrm{SMA}_d(\mathrm{FastK}^{\mathrm{RSI}})_t$$
+
+Flat RSI ranges report `0.0`. Warm-up is $n + (f - 1) + (d - 1)$ leading nulls.
+
+**Source / Reference.** Chande & Kroll, *The New Technical Trader* (1994); TA-Lib `STOCHRSI` (`ta_STOCHRSI.c`).
+
+### WILLR — Williams %R
+
+The mirror of raw fast %K on a $[-100, 0]$ scale:
+
+$$\mathrm{WILLR}_t = \begin{cases}
+-100 \cdot \dfrac{\max_{i<n} H_{t-i} - C_t}{\max_{i<n} H_{t-i} - \min_{i<n} L_{t-i}} & \text{if } \max_{i<n} H_{t-i} > \min_{i<n} L_{t-i} \\[2mm]
+0.0 & \text{otherwise}
+\end{cases}$$
+
+Warm-up is $n - 1$ leading nulls.
+
+**Source / Reference.** Larry Williams, *How I Made One Million Dollars Last Year Trading Commodities* (1979); TA-Lib `WILLR` (`ta_WILLR.c`).
 
 ### CCI — Commodity Channel Index
 
@@ -171,11 +192,14 @@ $$\mathrm{TP}_t = \frac{H_t + L_t + C_t}{3}, \qquad
 M_t = \frac{1}{n}\sum_{i=0}^{n-1} \mathrm{TP}_{t-i}$$
 
 $$D_t = \frac{1}{n}\sum_{i=0}^{n-1} \left| \mathrm{TP}_{t-i} - M_t \right|,
-\qquad \mathrm{CCI}_t = \frac{\mathrm{TP}_t - M_t}{0.015 \cdot D_t}$$
+\qquad
+\mathrm{CCI}_t = \begin{cases}
+\dfrac{\mathrm{TP}_t - M_t}{0.015 \cdot D_t} & \text{if } D_t > 0 \\[2mm]
+0.0 & \text{otherwise}
+\end{cases}$$
 
 The constant $0.015$ is Lambert's, chosen so that roughly 70–80% of readings
-land in $[-100, 100]$; readings outside that band are the conventional
-overbought/oversold signals. Unlike RSI or MFI, CCI is **unbounded**.
+land in $[-100, 100]$. Unlike RSI or MFI, CCI is **unbounded**.
 
 ```python
 from polars_talibs import cci
@@ -185,63 +209,54 @@ ohlc.with_columns(cci("high", "low", "close", 14).alias("cci_14"))
 
 **Warm-up.** $n - 1$ leading nulls, matching the TA-Lib `CCI` lookback.
 
-**Degenerate windows.** A window with zero deviation reports **0.0** rather than
-dividing by zero.
+**Implementation.** Expands into $n$ shifted terms to compute $D_t$ against the
+*current* window's mean $M_t$.
 
-**Null handling.** Null whenever any of the $n$ values in the window is null,
-exactly as for the SMA.
+**Source / Reference.** Donald Lambert, "Commodity Channel Index: Tool for Trading Cyclic Trends," *Commodities* (Oct 1980); TA-Lib `CCI` (`ta_CCI.c`).
 
-**Implementation.** Note that $D_t$ measures each value against the *current*
-window's mean $M_t$, which changes every row — so it is **not** a rolling
-aggregate and `rolling_std` is not a substitute (that would be a root-mean-square
-deviation, not a mean-absolute one). It expands instead into one shifted term
-per period: $n$ `shift` expressions summed together. This is $O(n)$ expressions,
-which is fine for conventional periods but worth knowing before passing a very
-large `window`.
+### BOP — Balance of Power
 
-### BOP — Balance Of Power
+$$\mathrm{BOP}_t = \begin{cases}
+\dfrac{C_t - O_t}{H_t - L_t} & \text{if } H_t > L_t \\[2mm]
+0.0 & \text{otherwise}
+\end{cases}$$
 
-$$\mathrm{BOP}_t = \frac{C_t - O_t}{H_t - L_t}$$
+A single-bar measure with no lookback: `+1` means the bar opened at its low
+and closed at its high, `-1` the reverse.
 
-A single-bar measure with no lookback at all: `+1` means the bar opened at its
-low and closed at its high, `-1` the reverse. A bar with no range reports `0.0`.
+**Source / Reference.** Igor Livshin, "Balance of Market Power," *Technical Analysis of Stocks & Commodities* (Aug 2001); TA-Lib `BOP` (`ta_BOP.c`).
 
 ### AO — Awesome Oscillator
 
-$$
-\mathrm{AO}_t = \mathrm{SMA}_{5}(\mathrm{MEDPRICE})_t - \mathrm{SMA}_{34}(\mathrm{MEDPRICE})_t
-$$
+$$\mathrm{AO}_t = \mathrm{SMA}_{n_{\text{fast}}}(\mathrm{MEDPRICE})_t - \mathrm{SMA}_{n_{\text{slow}}}(\mathrm{MEDPRICE})_t$$
 
-Building on the bar's midpoint rather than its close keeps the reading out of
-the hands of a single print. The warm-up is $n_{\text{slow}} - 1$.
+with defaults $n_{\text{fast}} = 5$ and $n_{\text{slow}} = 34$, where
+$\mathrm{MEDPRICE}_t = (H_t + L_t)/2$. Warm-up is $n_{\text{slow}} - 1$.
+
+**Source / Reference.** Bill Williams, *New Trading Dimensions* (1998); Tulip Indicators `ao`. *(Not in TA-Lib.)*
 
 ### FISHER — Fisher Transform
 
-Ehlers' transform, which stretches a bounded range reading towards a normal
-distribution. The bar's median price is first scaled to $[-1, 1]$ against its
-$n$-period range, smoothed, and then passed through the inverse hyperbolic
-tangent:
+Ehlers' transform, which stretches a bounded range reading toward a normal
+distribution. The bar's median price $M_t = (H_t + L_t)/2$ is scaled to
+$[-1, 1]$ against its $n$-period range, smoothed, clamped to $[-0.999, 0.999]$,
+and transformed via $\operatorname{atanh}$:
 
-$$x_t = 2\left(\frac{\mathrm{MEDPRICE}_t - \min_n}{\max_n - \min_n} - \tfrac{1}{2}\right),
-\qquad u_t = 0.33\,x_t + 0.67\,u_{t-1}$$
+$$x_t = \begin{cases}
+2\left(\dfrac{M_t - \min_{i<n} M_{t-i}}{\max_{i<n} M_{t-i} - \min_{i<n} M_{t-i}} - \dfrac{1}{2}\right) & \text{if } \max_{i<n} M_{t-i} > \min_{i<n} M_{t-i} \\[2mm]
+0 & \text{otherwise}
+\end{cases}$$
 
-$$\mathrm{FISHER}_t = \tfrac{1}{2}\ln\!\left(\frac{1 + u_t}{1 - u_t}\right) + \tfrac{1}{2}\mathrm{FISHER}_{t-1}$$
+$$u_t = \mathrm{clamp}\!\left(0.33\,x_t + 0.67\,u_{t-1},\ -0.999,\ 0.999\right)$$
 
-Price spends most of its time near the middle of a range, so a plain stochastic
-reading clusters there and extremes are hard to call. The transform pulls the
-middle apart and sends the edges towards infinity, turning a reversal at an
-extreme into a sharp, unambiguous spike.
+$$\mathrm{FISHER}_t = \frac{1}{2}\ln\!\left(\frac{1 + u_t}{1 - u_t}\right) + \frac{1}{2}\mathrm{FISHER}_{t-1},
+\qquad \mathrm{signal}_t = \mathrm{FISHER}_{t-1}$$
 
-**Output.** A struct of `fisher` and `signal`, where `signal` is simply the
-previous bar's `fisher`; their crossing is the usual trigger.
+**Output.** Struct of `fisher` and `signal`.
 
-**Warm-up.** $n - 1$ for `fisher` and $n$ for `signal`. The two fields keep
-separate warm-ups, following `donchian` rather than `macd`, because aligning
-them would discard a good row.
+**Warm-up.** $n - 1$ for `fisher` and $n$ for `signal` (separate warm-ups).
 
-**Degenerate windows.** $u_t$ is clamped to $\pm 0.999$ so the logarithm stays
-finite, and a flat window contributes $x_t = 0$ rather than dividing.
+**Implementation.** Runs as a Python scan inside `map_batches`. A null restarts
+the recursion.
 
-**Implementation.** The scaled position is a plain expression, but the clamped
-recursion feeds its own output back, so the transform runs as a Python scan
-inside `map_batches`. A null restarts it.
+**Source / Reference.** John Ehlers, "Using the Fisher Transform," *Technical Analysis of Stocks & Commodities* (Nov 2002); Tulip Indicators `fisher`. *(Note: Ehlers' article uses default period 10; this library defaults to 9. Not in TA-Lib.)*

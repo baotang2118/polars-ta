@@ -13,95 +13,145 @@ recent bars. Each group is a subpackage (`polars_talibs.overlay`,
 `polars_talibs.pattern`), and every public indicator is also re-exported from the
 package root.
 
-The reference is organized as an index and shared conventions, followed by nine focused formula pages. The detail pages are grouped to keep related indicators together and generally cover 10–15 functions.
+The reference is organized as an index and shared conventions, followed by ten
+focused formula pages.
 
 ## Detailed Reference Pages
 
-| Page | Covers |
-| ---- | ------ |
-| [Moving averages](indicators-overlays-averages.md) | Moving, adaptive, and dispatched averages (16) |
-| [Price overlays](indicators-overlays-price.md) | Bands, channels, stops, and price transforms (13) |
-| [Momentum oscillators](indicators-momentum-oscillators.md) | RSI-style, range, and bar oscillators (11) |
-| [Trend and direction](indicators-momentum-trend.md) | MACD, directional movement, Aroon, and Vortex (13) |
-| [Other momentum](indicators-momentum-other.md) | Rate-of-change, price oscillators, and related measures (18) |
-| [Volume and returns](indicators-volume-returns.md) | Volume indicators and return measures (16) |
-| [Volatility and cycle](indicators-volatility-cycle.md) | Volatility and Hilbert cycle indicators (13) |
-| [Statistics](indicators-statistics.md) | Dispersion, correlation, and linear regression (9) |
-| [Candlestick patterns](patterns.md) | Candle settings and the pattern recognisers (61) |
+| Page | Covers | Count |
+| ---- | ------ | ----- |
+| [Moving averages](indicators-overlays-averages.md) | Moving, adaptive, and dispatched averages | 16 |
+| [Price overlays](indicators-overlays-price.md) | Bands, channels, stops, midpoints, and price transforms | 13 |
+| [Momentum oscillators](indicators-momentum-oscillators.md) | RSI-style, range, and bar oscillators | 11 |
+| [Trend and direction](indicators-momentum-trend.md) | MACD, directional movement, Aroon, and Vortex | 13 |
+| [Other momentum](indicators-momentum-other.md) | Rate-of-change, price oscillators, and related measures | 18 |
+| [Volume and returns](indicators-volume-returns.md) | Volume indicators (13) and return measures (3) | 16 |
+| [Volatility and cycle](indicators-volatility-cycle.md) | Volatility (6) and Hilbert/cycle indicators (7) | 13 |
+| [Statistics](indicators-statistics.md) | Dispersion, correlation, and linear regression | 10 |
+| [Candlestick patterns](patterns.md) | Overview, candle settings, warm-ups, and output codes | 61 |
+| [Candlestick pattern formulas](patterns-reference.md) | Formal geometric/math definitions for all 61 patterns | 61 |
 
 The conventions below apply to every page.
 
+## Master Indicator Index
+
 Every indicator listed in the table below is implemented.
 
-| Indicator | Module | Inputs | Output |
-| --------- | ------ | ------ | ------ |
-| `sma`, `wma`, `ema`, `dema`, `tema`, `trima`, `t3`, `hma`, `zlema`, `wilders` | `overlay.ma` | one column | one `Float64` column |
-| `vwma` | `overlay.ma` | close, volume | one `Float64` column |
-| `kama`, `vidya` | `overlay.adaptive` | one column | one `Float64` column |
-| `mama` | `overlay.adaptive` | one column | struct of two `Float64` fields |
-| `ma`, `mavp` | `overlay.dispatch` | one or two columns | one `Float64` column |
-| `midpoint` | `overlay.midpoint` | one column | one `Float64` column |
-| `midprice` | `overlay.midpoint` | high, low | one `Float64` column |
-| `avgprice` | `overlay.transform` | open, high, low, close | one `Float64` column |
-| `medprice` | `overlay.transform` | high, low | one `Float64` column |
-| `typprice`, `wclprice` | `overlay.transform` | high, low, close | one `Float64` column |
-| `bbands` | `overlay.bands` | one column | struct of three `Float64` fields |
-| `donchian` | `overlay.channels` | high, low | struct of three `Float64` fields |
-| `keltner` | `overlay.channels` | high, low, close | struct of three `Float64` fields |
-| `sar`, `sarext` | `overlay.sar` | high, low | one `Float64` column |
-| `supertrend` | `overlay.supertrend` | high, low, close | struct of `Float64` and `Int8` |
-| `ichimoku` | `overlay.ichimoku` | high, low, close | struct of five `Float64` fields |
-| `rsi`, `cmo` | `momentum.rsi` | one column | one `Float64` column |
-| `mfi` | `momentum.mfi` | high, low, close, volume | one `Float64` column |
-| `stoch`, `stochf` | `momentum.stoch` | high, low, close | struct of two `Float64` fields |
-| `stochrsi` | `momentum.stoch` | one column | struct of two `Float64` fields |
-| `willr` | `momentum.stoch` | high, low, close | one `Float64` column |
-| `cci` | `momentum.cci` | high, low, close | one `Float64` column |
-| `macd`, `macdext`, `macdfix` | `momentum.macd` | one column | struct of three `Float64` fields |
-| `adx` | `momentum.adx` | high, low, close | struct of three `Float64` fields |
-| `adxr`, `dx`, `plus_di`, `minus_di` | `momentum.adx` | high, low, close | one `Float64` column |
-| `plus_dm`, `minus_dm` | `momentum.adx` | high, low | one `Float64` column |
-| `aroon` | `momentum.aroon` | high, low | struct of two `Float64` fields |
-| `aroonosc` | `momentum.aroon` | high, low | one `Float64` column |
-| `bop` | `momentum.bop` | open, high, low, close | one `Float64` column |
-| `mom`, `roc`, `rocp`, `rocr`, `rocr100` | `momentum.roc` | one column | one `Float64` column |
-| `apo`, `ppo`, `pvo` | `momentum.price_oscillator` | one column | one `Float64` column |
-| `trix` | `momentum.trix` | one column | one `Float64` column |
-| `ultosc` | `momentum.ultosc` | high, low, close | one `Float64` column |
-| `dpo` | `momentum.dpo` | one column | one `Float64` column |
-| `kst` | `momentum.kst` | one column | struct of two `Float64` fields |
-| `stc` | `momentum.stc` | one column | one `Float64` column |
-| `tsi` | `momentum.tsi` | one column | one `Float64` column |
-| `ao` | `momentum.awesome` | high, low | one `Float64` column |
-| `mass` | `momentum.mass` | high, low | one `Float64` column |
-| `vortex` | `momentum.vortex` | high, low, close | struct of two `Float64` fields |
-| `fisher` | `momentum.fisher` | high, low | struct of two `Float64` fields |
-| `fosc` | `momentum.fosc` | one column | one `Float64` column |
-| `qstick` | `momentum.qstick` | open, close | one `Float64` column |
-| `vhf` | `momentum.vhf` | one column | one `Float64` column |
-| `ad`, `adosc`, `cmf` | `volume.flow` | high, low, close, volume | one `Float64` column |
-| `wad` | `volume.flow` | high, low, close | one `Float64` column |
-| `kvo` | `volume.klinger` | high, low, close, volume | one `Float64` column |
-| `obv` | `volume.flow` | close, volume | one `Float64` column |
-| `fi`, `vpt`, `nvi`, `pvi` | `volume.pressure` | close, volume | one `Float64` column |
-| `eom` | `volume.pressure` | high, low, volume | one `Float64` column |
-| `marketfi` | `volume.pressure` | high, low, volume | one `Float64` column |
-| `vwap` | `volume.vwap` | high, low, close, volume | one `Float64` column |
-| `true_range`, `atr`, `natr` | `volatility.atr` | high, low, close | one `Float64` column |
-| `ulcer` | `volatility.ulcer` | one column | one `Float64` column |
-| `cvi` | `volatility.historical` | high, low | one `Float64` column |
-| `annualized_volatility` | `volatility.historical` | one column | one `Float64` column |
-| `ht_dcperiod`, `ht_dcphase`, `ht_trendline` | `cycle.hilbert` | one column | one `Float64` column |
-| `ht_phasor`, `ht_sine` | `cycle.hilbert` | one column | struct of two `Float64` fields |
-| `ht_trendmode` | `cycle.hilbert` | one column | one `Int8` column |
-| `msw` | `cycle.msw` | one column | struct of two `Float64` fields |
-| `daily_return`, `daily_log_return`, `cumulative_return` | `returns.performance` | one column | one `Float64` column |
-| `var`, `stddev`, `zscore` | `statistic.dispersion` | one column | one `Float64` column |
-| `correl`, `beta` | `statistic.correlation` | two columns | one `Float64` column |
-| `linearreg`, `linearreg_angle`, `linearreg_intercept`, `linearreg_slope`, `tsf` | `statistic.regression` | one column | one `Float64` column |
-| `cdl*` (61 recognisers) | `pattern.*` | open, high, low, close | one `Int32` column |
+| Short Name | Full Name | Module | Inputs | Output |
+| ---------- | --------- | ------ | ------ | ------ |
+| `sma` | Simple Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `wma` | Weighted Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `ema` | Exponential Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `dema` | Double Exponential Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `tema` | Triple Exponential Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `trima` | Triangular Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `t3` | Tillson T3 Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `hma` | Hull Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `zlema` | Zero-Lag Exponential Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `wilders` | Wilder's Smoothing Moving Average | `overlay.ma` | one column | one `Float64` column |
+| `vwma` | Volume Weighted Moving Average | `overlay.ma` | close, volume | one `Float64` column |
+| `kama` | Kaufman Adaptive Moving Average | `overlay.adaptive` | one column | one `Float64` column |
+| `vidya` | Variable Index Dynamic Average | `overlay.adaptive` | one column | one `Float64` column |
+| `mama` | MESA Adaptive Moving Average (`mama`/`fama`) | `overlay.adaptive` | one column | struct of two `Float64` fields |
+| `ma` | Moving Average (dispatched) | `overlay.dispatch` | one column | one `Float64` column |
+| `mavp` | Moving Average with Variable Period | `overlay.dispatch` | values, periods | one `Float64` column |
+| `midpoint` | Midpoint over Period | `overlay.midpoint` | one column | one `Float64` column |
+| `midprice` | Midpoint Price over Period | `overlay.midpoint` | high, low | one `Float64` column |
+| `avgprice` | Average Price | `overlay.transform` | open, high, low, close | one `Float64` column |
+| `medprice` | Median Price | `overlay.transform` | high, low | one `Float64` column |
+| `typprice` | Typical Price | `overlay.transform` | high, low, close | one `Float64` column |
+| `wclprice` | Weighted Close Price | `overlay.transform` | high, low, close | one `Float64` column |
+| `bbands` | Bollinger Bands | `overlay.bands` | one column | struct of three `Float64` fields |
+| `donchian` | Donchian Channels | `overlay.channels` | high, low | struct of three `Float64` fields |
+| `keltner` | Keltner Channels | `overlay.channels` | high, low, close | struct of three `Float64` fields |
+| `sar` | Parabolic Stop and Reverse | `overlay.sar` | high, low | one `Float64` column |
+| `sarext` | Parabolic SAR — Extended | `overlay.sar` | high, low | one `Float64` column |
+| `supertrend` | Supertrend | `overlay.supertrend` | high, low, close | struct of `Float64` and `Int8` |
+| `ichimoku` | Ichimoku Kinko Hyo (Ichimoku Cloud) | `overlay.ichimoku` | high, low, close | struct of five `Float64` fields |
+| `rsi` | Relative Strength Index | `momentum.rsi` | one column | one `Float64` column |
+| `cmo` | Chande Momentum Oscillator | `momentum.rsi` | one column | one `Float64` column |
+| `mfi` | Money Flow Index | `momentum.mfi` | high, low, close, volume | one `Float64` column |
+| `stoch` | Stochastic Oscillator (Slow) | `momentum.stoch` | high, low, close | struct of two `Float64` fields |
+| `stochf` | Stochastic Fast Oscillator | `momentum.stoch` | high, low, close | struct of two `Float64` fields |
+| `stochrsi` | Stochastic Relative Strength Index | `momentum.stoch` | one column | struct of two `Float64` fields |
+| `willr` | Williams %R | `momentum.stoch` | high, low, close | one `Float64` column |
+| `cci` | Commodity Channel Index | `momentum.cci` | high, low, close | one `Float64` column |
+| `macd` | Moving Average Convergence/Divergence | `momentum.macd` | one column | struct of three `Float64` fields |
+| `macdext` | MACD with Controllable MA Type | `momentum.macd` | one column | struct of three `Float64` fields |
+| `macdfix` | MACD Fixed 12/26 | `momentum.macd` | one column | struct of three `Float64` fields |
+| `adx` | Average Directional Movement Index | `momentum.adx` | high, low, close | struct of three `Float64` fields |
+| `adxr` | Average Directional Movement Index Rating | `momentum.adx` | high, low, close | one `Float64` column |
+| `dx` | Directional Movement Index | `momentum.adx` | high, low, close | one `Float64` column |
+| `plus_di` | Plus Directional Indicator (+DI) | `momentum.adx` | high, low, close | one `Float64` column |
+| `minus_di` | Minus Directional Indicator (-DI) | `momentum.adx` | high, low, close | one `Float64` column |
+| `plus_dm` | Plus Directional Movement (+DM) | `momentum.adx` | high, low | one `Float64` column |
+| `minus_dm` | Minus Directional Movement (-DM) | `momentum.adx` | high, low | one `Float64` column |
+| `aroon` | Aroon Indicator | `momentum.aroon` | high, low | struct of two `Float64` fields |
+| `aroonosc` | Aroon Oscillator | `momentum.aroon` | high, low | one `Float64` column |
+| `bop` | Balance of Power | `momentum.bop` | open, high, low, close | one `Float64` column |
+| `mom` | Momentum | `momentum.roc` | one column | one `Float64` column |
+| `roc` | Rate of Change (percentage) | `momentum.roc` | one column | one `Float64` column |
+| `rocp` | Rate of Change Percentage (decimal) | `momentum.roc` | one column | one `Float64` column |
+| `rocr` | Rate of Change Ratio | `momentum.roc` | one column | one `Float64` column |
+| `rocr100` | Rate of Change Ratio 100 Scale | `momentum.roc` | one column | one `Float64` column |
+| `apo` | Absolute Price Oscillator | `momentum.price_oscillator` | one column | one `Float64` column |
+| `ppo` | Percentage Price Oscillator | `momentum.price_oscillator` | one column | one `Float64` column |
+| `pvo` | Percentage Volume Oscillator | `momentum.price_oscillator` | one column | one `Float64` column |
+| `trix` | 1-Period Rate of Change of Triple Smooth EMA | `momentum.trix` | one column | one `Float64` column |
+| `ultosc` | Ultimate Oscillator | `momentum.ultosc` | high, low, close | one `Float64` column |
+| `dpo` | Detrended Price Oscillator | `momentum.dpo` | one column | one `Float64` column |
+| `kst` | Know Sure Thing | `momentum.kst` | one column | struct of two `Float64` fields |
+| `stc` | Schaff Trend Cycle | `momentum.stc` | one column | one `Float64` column |
+| `tsi` | True Strength Index | `momentum.tsi` | one column | one `Float64` column |
+| `ao` | Awesome Oscillator | `momentum.awesome` | high, low | one `Float64` column |
+| `mass` | Mass Index | `momentum.mass` | high, low | one `Float64` column |
+| `vortex` | Vortex Indicator | `momentum.vortex` | high, low, close | struct of two `Float64` fields |
+| `fisher` | Fisher Transform | `momentum.fisher` | high, low | struct of two `Float64` fields |
+| `fosc` | Forecast Oscillator | `momentum.fosc` | one column | one `Float64` column |
+| `qstick` | Chande Qstick | `momentum.qstick` | open, close | one `Float64` column |
+| `vhf` | Vertical Horizontal Filter | `momentum.vhf` | one column | one `Float64` column |
+| `ad` | Chaikin Accumulation/Distribution Line | `volume.flow` | high, low, close, volume | one `Float64` column |
+| `adosc` | Chaikin Accumulation/Distribution Oscillator | `volume.flow` | high, low, close, volume | one `Float64` column |
+| `cmf` | Chaikin Money Flow | `volume.flow` | high, low, close, volume | one `Float64` column |
+| `wad` | Williams Accumulation/Distribution | `volume.flow` | high, low, close | one `Float64` column |
+| `kvo` | Klinger Volume Oscillator | `volume.klinger` | high, low, close, volume | one `Float64` column |
+| `obv` | On Balance Volume | `volume.flow` | close, volume | one `Float64` column |
+| `fi` | Force Index | `volume.pressure` | close, volume | one `Float64` column |
+| `vpt` | Volume-Price Trend | `volume.pressure` | close, volume | one `Float64` column |
+| `nvi` | Negative Volume Index | `volume.pressure` | close, volume | one `Float64` column |
+| `pvi` | Positive Volume Index | `volume.pressure` | close, volume | one `Float64` column |
+| `eom` | Ease of Movement | `volume.pressure` | high, low, volume | one `Float64` column |
+| `marketfi` | Market Facilitation Index | `volume.pressure` | high, low, volume | one `Float64` column |
+| `vwap` | Volume Weighted Average Price | `volume.vwap` | high, low, close, volume | one `Float64` column |
+| `true_range` | True Range | `volatility.atr` | high, low, close | one `Float64` column |
+| `atr` | Average True Range | `volatility.atr` | high, low, close | one `Float64` column |
+| `natr` | Normalized Average True Range | `volatility.atr` | high, low, close | one `Float64` column |
+| `ulcer` | Ulcer Index | `volatility.ulcer` | one column | one `Float64` column |
+| `cvi` | Chaikin's Volatility Index | `volatility.historical` | high, low | one `Float64` column |
+| `annualized_volatility` | Annualized Historical Volatility | `volatility.historical` | one column | one `Float64` column |
+| `ht_dcperiod` | Hilbert Transform — Dominant Cycle Period | `cycle.hilbert` | one column | one `Float64` column |
+| `ht_dcphase` | Hilbert Transform — Dominant Cycle Phase | `cycle.hilbert` | one column | one `Float64` column |
+| `ht_trendline` | Hilbert Transform — Instantaneous Trendline | `cycle.hilbert` | one column | one `Float64` column |
+| `ht_phasor` | Hilbert Transform — Phasor Components | `cycle.hilbert` | one column | struct of two `Float64` fields |
+| `ht_sine` | Hilbert Transform — SineWave | `cycle.hilbert` | one column | struct of two `Float64` fields |
+| `ht_trendmode` | Hilbert Transform — Trend vs Cycle Mode | `cycle.hilbert` | one column | one `Int8` column |
+| `msw` | MESA Sine Wave | `cycle.msw` | one column | struct of two `Float64` fields |
+| `daily_return` | Daily Simple Return | `returns.performance` | one column | one `Float64` column |
+| `daily_log_return` | Daily Logarithmic Return | `returns.performance` | one column | one `Float64` column |
+| `cumulative_return` | Cumulative Return | `returns.performance` | one column | one `Float64` column |
+| `var` | Variance (Population) | `statistic.dispersion` | one column | one `Float64` column |
+| `stddev` | Standard Deviation (Population, scaled) | `statistic.dispersion` | one column | one `Float64` column |
+| `zscore` | Standard Score (Z-Score) | `statistic.dispersion` | one column | one `Float64` column |
+| `correl` | Pearson's Correlation Coefficient | `statistic.correlation` | two columns | one `Float64` column |
+| `beta` | Beta (Systematic Risk / Return Slope) | `statistic.correlation` | asset, market | one `Float64` column |
+| `linearreg` | Linear Regression | `statistic.regression` | one column | one `Float64` column |
+| `linearreg_angle` | Linear Regression Angle | `statistic.regression` | one column | one `Float64` column |
+| `linearreg_intercept` | Linear Regression Intercept | `statistic.regression` | one column | one `Float64` column |
+| `linearreg_slope` | Linear Regression Slope | `statistic.regression` | one column | one `Float64` column |
+| `tsf` | Time Series Forecast | `statistic.regression` | one column | one `Float64` column |
+| `cdl*` (61 recognisers) | Candlestick Pattern Recognisers | `pattern.*` | open, high, low, close | one `Int32` column |
 
-Detailed formulas are in the topic pages listed above.
+Total: **110 technical indicators** plus **61 candlestick pattern recognisers** (171 functions). Detailed formulas are in the topic pages listed above.
 
 ## Shared Conventions
 
@@ -111,8 +161,13 @@ Detailed formulas are in the topic pages listed above.
   `pl.Series`, `pl.DataFrame`, or `pl.LazyFrame` raises `TypeError`. Evaluate
   the expression on a frame when an eager result is needed, for example
   `values.to_frame("close").select(sma("close", 3)).to_series()`.
-- **Warm-up.** Every indicator emits exactly the TA-Lib lookback as leading
-  nulls:
+- **Notation.** Throughout the reference pages: $t$ is the zero-indexed row
+  (bar) index, $n$ is `window`, $P_t$ is a generic input series, and
+  $O_t, H_t, L_t, C_t, V_t$ are the bar's open, high, low, close, and volume.
+  Angles explicitly carry `^\circ` when in degrees and no degree symbol when in
+  radians.
+- **Warm-up.** Every indicator emits exactly the TA-Lib lookback (or the
+  documented library lookback for non-TA-Lib indicators) as leading nulls:
 
   | Indicator | Leading nulls |
   | --------- | ------------- |
@@ -179,9 +234,8 @@ Detailed formulas are in the topic pages listed above.
   actually depends on.
 - **Nulls.** A null input never silently disappears. See the null handling notes
   under each indicator for the exact rule.
-- **Output dtype.** Always `Float64`, including for integer inputs.
+- **Output dtype.** Always `Float64` (including for integer inputs), except
+  `supertrend.direction` (`Int8`), `ht_trendmode` (`Int8`), and `cdl*`
+  (`Int32`).
 - **Insufficient data.** If the input is shorter than the warm-up length, the
   whole result is null.
-
-Throughout, $P_t$ is the input value at row $t$ (zero-indexed) and $n$ is
-`window`.

@@ -7,6 +7,10 @@ report whether a named formation has just completed. They live in
 `pl.Expr`, like any other indicator; see [indicators.md](indicators.md) for the
 conventions they share with the rest of the library.
 
+For the complete formal mathematical / geometric inequalities and citations for
+all 61 patterns, see the companion page
+[patterns-reference.md](patterns-reference.md).
+
 ## Output
 
 A recogniser returns one `Int32` column:
@@ -25,36 +29,48 @@ none of the functions look at the trend: a Hammer and a Hanging Man are the
 same shape, told apart by what preceded them, and the library reports both
 whenever the shape occurs.
 
+## Formal Candle Geometry
+
+For bar $t$ with $(O_t, H_t, L_t, C_t)$:
+
+$$B_t = |C_t - O_t|, \qquad R_t = H_t - L_t$$
+
+$$\mathrm{top}_t = \max(O_t, C_t), \qquad \mathrm{bot}_t = \min(O_t, C_t)$$
+
+$$U_t = H_t - \mathrm{top}_t, \qquad S_t = \mathrm{bot}_t - L_t$$
+
+$$\mathrm{color}_t = \begin{cases}
++1 \text{ (white / bullish)} & C_t \ge O_t \\
+-1 \text{ (black / bearish)} & C_t < O_t
+\end{cases}$$
+
+For any setting $X$ with averaging period $p$ and factor $f$, the threshold
+evaluated at bar $t$ uses the $p$ **preceding** bars (never bar $t$ itself):
+
+$$\overline{X}_t = \frac{f}{p} \sum_{j=1}^{p} q(X)_{t-j}$$
+
+where $q(X)$ is the measured quantity (`BODY_*`: $B$; `SHADOW_SHORT`:
+$(U+S)/2$; `BODY_DOJI`, `SHADOW_VERY_SHORT`, `NEAR`, `FAR`, `EQUAL`: $R$).
+`SHADOW_LONG` and `SHADOW_VERY_LONG` instead compare a shadow to the current
+bar's own body $B_t$.
+
 ## Candle settings
 
-"Long", "short", "near" and the rest are relative terms, measured against the
-bars that came before. Each named setting pairs the quantity measured with the
-number of preceding bars it is averaged over and the multiple that counts as a
-match. These are TA-Lib's defaults and are not configurable.
+These are TA-Lib's defaults and are not configurable.
 
 | Setting | Measures | Averaged over | Factor |
 | ------- | -------- | ------------- | ------ |
-| `BODY_LONG` | real body | 10 bars | 1.0 |
-| `BODY_VERY_LONG` | real body | 10 bars | 3.0 |
-| `BODY_SHORT` | real body | 10 bars | 1.0 |
-| `BODY_DOJI` | high-low range | 10 bars | 0.1 |
-| `SHADOW_LONG` | real body | the bar itself | 1.0 |
-| `SHADOW_VERY_LONG` | real body | the bar itself | 2.0 |
-| `SHADOW_SHORT` | both shadows summed | 10 bars | 1.0, then halved |
-| `SHADOW_VERY_SHORT` | high-low range | 10 bars | 0.1 |
-| `NEAR` | high-low range | 5 bars | 0.2 |
-| `FAR` | high-low range | 5 bars | 0.6 |
-| `EQUAL` | high-low range | 5 bars | 0.05 |
-
-The average always covers the bars *before* the bar being judged, never that
-bar itself, so a formation is measured against history rather than against its
-own size. A setting averaged over the bar itself (`SHADOW_LONG`,
-`SHADOW_VERY_LONG`) compares a shadow with that same bar's body.
-
-The geometry each setting reads is the usual one: the real body is
-`|close - open|`, the upper shadow runs from the body's top to the high, the
-lower shadow from the low to the body's bottom, and a bar counts as white when
-`close >= open`, so a doji is white.
+| `BODY_LONG` | real body $B$ | 10 bars | 1.0 |
+| `BODY_VERY_LONG` | real body $B$ | 10 bars | 3.0 |
+| `BODY_SHORT` | real body $B$ | 10 bars | 1.0 |
+| `BODY_DOJI` | high-low range $R$ | 10 bars | 0.1 |
+| `SHADOW_LONG` | real body $B$ | the bar itself | 1.0 |
+| `SHADOW_VERY_LONG` | real body $B$ | the bar itself | 2.0 |
+| `SHADOW_SHORT` | both shadows summed $U+S$ | 10 bars | 1.0, then halved |
+| `SHADOW_VERY_SHORT` | high-low range $R$ | 10 bars | 0.1 |
+| `NEAR` | high-low range $R$ | 5 bars | 0.2 |
+| `FAR` | high-low range $R$ | 5 bars | 0.6 |
+| `EQUAL` | high-low range $R$ | 5 bars | 0.05 |
 
 ## Warm-up
 
@@ -64,8 +80,8 @@ blanks that bar and the whole window that follows it.
 
 ## The patterns
 
-| Function | Pattern | Leading nulls | Reports |
-| -------- | ------- | ------------- | ------- |
+| Short Name | Full Name | Leading nulls | Reports |
+| ---------- | --------- | ------------- | ------- |
 | `cdl2crows` | Two Crows | 12 | `-100` |
 | `cdl3blackcrows` | Three Black Crows | 13 | `-100` |
 | `cdl3inside` | Three Inside Up/Down | 12 | `±100` |
@@ -130,11 +146,11 @@ blanks that bar and the whole window that follows it.
 
 ## Penetration
 
-Seven recognisers take an extra `penetration` argument, the fraction of an
-earlier body a later close must reach into. TA-Lib's defaults are kept:
+Seven recognisers take an extra `penetration` argument ($\pi$), the fraction of
+an earlier body a later close must reach into. TA-Lib's defaults are kept:
 
-| Function | Default |
-| -------- | ------- |
+| Function | Default $\pi$ |
+| -------- | ------------- |
 | `cdlabandonedbaby` | `0.3` |
 | `cdldarkcloudcover` | `0.5` |
 | `cdleveningdojistar` | `0.3` |
@@ -160,3 +176,5 @@ signals = bars.select(
 fired = pl.sum_horizontal(pl.all().abs()) > 0
 hits = signals.filter(fired)
 ```
+
+**Source / Reference.** Steve Nison, *Japanese Candlestick Charting Techniques* (2nd ed., 2001); Gregory Morris, *Candlestick Charting Explained* (3rd ed., 2006); TA-Lib `ta_CDL*.c`.

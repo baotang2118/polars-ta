@@ -407,6 +407,14 @@ uv run pytest tests/uat/test_gold_prices.py
 ## Project References
 
 - [docs/indicators.md](docs/indicators.md): shared conventions, the complete indicator index, and links to all formula pages.
-- Detailed formula guides: [moving averages](docs/indicators-overlays-averages.md), [price overlays](docs/indicators-overlays-price.md), [momentum oscillators](docs/indicators-momentum-oscillators.md), [trend and direction](docs/indicators-momentum-trend.md), [other momentum](docs/indicators-momentum-other.md), [volume and returns](docs/indicators-volume-returns.md), [volatility and cycle](docs/indicators-volatility-cycle.md), and [statistics](docs/indicators-statistics.md).
+- Detailed formula guides:
+    - [moving averages](docs/indicators-overlays-averages.md)
+    - [price overlays](docs/indicators-overlays-price.md)
+    - [momentum oscillators](docs/indicators-momentum-oscillators.md)
+    - [trend and direction](docs/indicators-momentum-trend.md)
+    - [other momentum](docs/indicators-momentum-other.md)
+    - [volume and returns](docs/indicators-volume-returns.md)
+    - [volatility and cycle](docs/indicators-volatility-cycle.md)
+    - [statistics](docs/indicators-statistics.md)
 - [docs/patterns.md](docs/patterns.md): the candlestick recognisers and the candle settings they measure against.
 - [AGENTS.md](AGENTS.md): repository-wide development and validation requirements.

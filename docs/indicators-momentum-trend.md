@@ -11,10 +11,9 @@ Trend-following and directional momentum indicators.
 The gap between a fast and a slow EMA, compared against a smoothed copy of
 itself:
 
-$$\mathrm{MACD}_t = \mathrm{EMA}(P, \texttt{fast})_t -
-\mathrm{EMA}(P, \texttt{slow})_t$$
+$$\mathrm{MACD}_t = \mathrm{EMA}(P, n_{\text{fast}})_t - \mathrm{EMA}(P, n_{\text{slow}})_t$$
 
-$$\mathrm{signal}_t = \mathrm{EMA}(\mathrm{MACD}, \texttt{signal})_t, \qquad
+$$\mathrm{signal}_t = \mathrm{EMA}(\mathrm{MACD}, n_{\text{signal}})_t, \qquad
 \mathrm{histogram}_t = \mathrm{MACD}_t - \mathrm{signal}_t$$
 
 The MACD line crossing its signal line is the classic trade trigger; the
@@ -26,54 +25,61 @@ from polars_talibs import macd
 df.with_columns(macd("close", 12, 26, 9).alias("m")).unnest("m")
 ```
 
-The result is a **struct** with fields `macd`, `signal`, and `histogram`.
+Returns a **struct** with fields `macd`, `signal`, and `histogram`.
 
-**Warm-up.** $(\texttt{slow} - 1) + (\texttt{signal} - 1)$ leading nulls — 33
-rows for the default $12, 26, 9$ — matching the TA-Lib `MACD` lookback.
+**Warm-up.** $(n_{\text{slow}} - 1) + (n_{\text{signal}} - 1)$ leading nulls —
+33 rows for the default $(12, 26, 9)$ — matching the TA-Lib `MACD` lookback.
+All three fields start together.
 
-**All three fields start together.** The MACD line alone would be available
-$\texttt{signal} - 1$ rows earlier, but TA-Lib emits the three series aligned,
-so `macd` and `histogram` are held back until `signal` exists.
+**Modes.** `mode` is passed through to every EMA pass; see
+[EMA](indicators-overlays-averages.md#ema--exponential-moving-average).
 
-**Modes.** `mode` is passed through to every EMA pass, so `"recursive"` and
-`"adjust"` give the pandas conventions described under
-[EMA](indicators.md#ema--exponential-moving-average).
+**Source / Reference.** Gerald Appel (late 1970s); Murphy, *Technical Analysis of the Financial Markets* (1999); TA-Lib `MACD` (`ta_MACD.c`).
 
-**Null handling and implementation.** Three calls to the public `ema`. The
-TA-Lib seeding rule — seed at the first complete, null-free window — produces
-the correct combined warm-up with no explicit offset arithmetic.
+### MACDEXT — MACD with Controllable MA Type
 
-### MACDEXT and MACDFIX
+MACD with a separately selectable moving average type for each pass:
 
-`macdext` is the MACD with a separately selectable average for each of its three
-passes, through `fast_ma_type`, `slow_ma_type`, and `signal_ma_type` (all
-defaulting to `"sma"`, as in TA-Lib). `macdfix` fixes the periods at the classic
-12 and 26, leaving only the signal period tunable. Both return the same
-`macd`/`signal`/`histogram` struct as `macd`, with all three fields starting on
-the same row.
+$$\mathrm{MACD}_t = \mathrm{MA}^{(\tau_f)}(P, n_{\text{fast}})_t - \mathrm{MA}^{(\tau_s)}(P, n_{\text{slow}})_t$$
 
-### ADX / DI — Average Directional Index
+$$\mathrm{signal}_t = \mathrm{MA}^{(\tau_{\text{sig}})}(\mathrm{MACD}, n_{\text{signal}})_t, \qquad
+\mathrm{histogram}_t = \mathrm{MACD}_t - \mathrm{signal}_t$$
+
+All three `*_ma_type` parameters default to `"sma"`, matching TA-Lib. All three
+fields start on the same row.
+
+**Source / Reference.** TA-Lib `MACDEXT` (`ta_MACDEXT.c`).
+
+### MACDFIX — MACD Fixed 12/26
+
+$$\mathrm{MACD}_t = \mathrm{EMA}(P, 12)_t - \mathrm{EMA}(P, 26)_t, \qquad
+\mathrm{signal}_t = \mathrm{EMA}(\mathrm{MACD}, n_{\text{signal}})_t, \qquad
+\mathrm{histogram}_t = \mathrm{MACD}_t - \mathrm{signal}_t$$
+
+Same `macd`/`signal`/`histogram` struct as `macd`, with fast/slow fixed at
+12/26.
+
+**Source / Reference.** Gerald Appel; TA-Lib `MACDFIX` (`ta_MACDFIX.c`).
+
+### ADX — Average Directional Movement Index
 
 Measures *trend strength* without regard to direction. Each bar's move is
 assigned to at most one side, whichever is larger:
 
-$$\mathrm{+DM}_t = \begin{cases} H_t - H_{t-1} & \text{if } H_t - H_{t-1} > L_{t-1} - L_t \text{ and } > 0 \\ 0 & \text{otherwise}\end{cases}$$
+$$+\mathrm{DM}_t = \begin{cases} H_t - H_{t-1} & \text{if } H_t - H_{t-1} > L_{t-1} - L_t \text{ and } H_t - H_{t-1} > 0 \\ 0 & \text{otherwise}\end{cases}$$
 
-$$\mathrm{-DM}_t = \begin{cases} L_{t-1} - L_t & \text{if } L_{t-1} - L_t > H_t - H_{t-1} \text{ and } > 0 \\ 0 & \text{otherwise}\end{cases}$$
+$$-\mathrm{DM}_t = \begin{cases} L_{t-1} - L_t & \text{if } L_{t-1} - L_t > H_t - H_{t-1} \text{ and } L_{t-1} - L_t > 0 \\ 0 & \text{otherwise}\end{cases}$$
 
-Wilder-smoothing both, and normalizing by smoothed true range, gives the two
-directional indicators:
+Using Wilder's smoothing (where the constant factor of $n$ cancels between the
+numerator and denominator ratios):
 
-$$\mathrm{+DI}_t = 100 \cdot \frac{\overline{\mathrm{+DM}}_t}{\overline{\mathrm{TR}}_t},
-\qquad \mathrm{-DI}_t = 100 \cdot \frac{\overline{\mathrm{-DM}}_t}{\overline{\mathrm{TR}}_t}$$
+$$+\mathrm{DI}_t = 100 \cdot \frac{\overline{+\mathrm{DM}}_t}{\overline{\mathrm{TR}}_t},
+\qquad -\mathrm{DI}_t = 100 \cdot \frac{\overline{-\mathrm{DM}}_t}{\overline{\mathrm{TR}}_t}$$
 
-Their normalized gap is smoothed once more into ADX itself:
-
-$$\mathrm{DX}_t = 100 \cdot \frac{|\mathrm{+DI}_t - \mathrm{-DI}_t|}{\mathrm{+DI}_t + \mathrm{-DI}_t},
+$$\mathrm{DX}_t = 100 \cdot \frac{\left|+\mathrm{DI}_t - (-\mathrm{DI}_t)\right|}{+\mathrm{DI}_t + (-\mathrm{DI}_t)},
 \qquad \mathrm{ADX}_t = \mathrm{Wilder}(\mathrm{DX},\ n)_t$$
 
-Conventionally, ADX above 25 means a trend worth following and below 20 means a
-range; the crossing of `plus_di` and `minus_di` gives the direction.
+Conventionally, ADX above 25 indicates a trending market and below 20 a range.
 
 ```python
 from polars_talibs import adx
@@ -81,80 +87,102 @@ from polars_talibs import adx
 ohlc.with_columns(adx("high", "low", "close", 14).alias("a")).unnest("a")
 ```
 
-The result is a **struct** with fields `adx`, `plus_di`, and `minus_di`.
+Returns a **struct** with fields `adx`, `plus_di`, and `minus_di`.
 
-**Warm-up.** `plus_di` and `minus_di` start after $n$ rows; `adx` needs a
-further $n-1$ rows to seed its own smoothing, so it starts at $2n - 1$. These
-are the TA-Lib `PLUS_DI`, `MINUS_DI`, and `ADX` lookbacks respectively, and the
-fields are deliberately **not** aligned to the latest of them — doing so would
-throw away $n-1$ rows of perfectly good indicator data.
+**Warm-up.** `plus_di` and `minus_di` start after $n$ rows; `adx` starts at
+$2n - 1$ (fields are **not** aligned to the latest warm-up).
 
 **Degenerate windows.** Zero smoothed true range gives indicators of `0.0`;
-zero $\mathrm{+DI} + \mathrm{-DI}$ gives a DX of `0.0`.
+zero $+\mathrm{DI} + (-\mathrm{DI})$ gives a DX of `0.0`.
 
-**Implementation.** Wilder's running *sum* (as TA-Lib keeps it) and Wilder's
-running *average* differ by a constant factor of $n$, which cancels in the
-$\mathrm{+DM}/\mathrm{TR}$ ratio — so the public `ema` with `alpha=1/n` can be
-used for all three smoothing passes and still match TA-Lib exactly.
+**Source / Reference.** Wilder, *New Concepts in Technical Trading Systems* (1978); TA-Lib `ADX` (`ta_ADX.c`).
 
-### PLUS_DM, MINUS_DM, PLUS_DI, MINUS_DI, DX, ADXR
+### PLUS_DM — Plus Directional Movement (+DM)
 
-The directional movement family shares one engine with `adx`. Raw directional
-movement counts a bar toward only the larger outward move:
+Accumulates raw $+\mathrm{DM}_t$ with **Wilder's running sum**, seeded with
+$n - 1$ terms:
 
-$$+\mathrm{DM}_t = \begin{cases} H_t - H_{t-1} & \text{if it exceeds } L_{t-1}-L_t \text{ and } 0 \\ 0 & \text{otherwise}\end{cases}$$
+$$S_{n-1} = \sum_{i=1}^{n-1} x_i, \qquad
+S_t = S_{t-1} - \frac{S_{t-1}}{n} + x_t \quad (t \ge n)$$
 
-Both are accumulated with **Wilder's running sum**, whose seed deliberately
-holds $n-1$ terms rather than $n$:
+Lookback is $n - 1$. `window == 1` short-circuits to the raw movement,
+matching TA-Lib.
 
-$$S_{n-1} = \sum_{i=1}^{n-1} x_i, \qquad S_t = S_{t-1} - \frac{S_{t-1}}{n} + x_t$$
+**Source / Reference.** Wilder (1978); TA-Lib `PLUS_DM` (`ta_PLUS_DM.c`).
 
-That is what gives `plus_dm` its $n-1$ lookback while `plus_di` has $n$: TA-Lib
-performs one more smoothing step before emitting the first indicator.
+### MINUS_DM — Minus Directional Movement (-DM)
 
-$$\pm\mathrm{DI}_t = 100 \cdot \frac{S^{\pm\mathrm{DM}}_t}{S^{\mathrm{TR}}_t},
-\qquad
-\mathrm{DX}_t = 100 \cdot \frac{\left|+\mathrm{DI}_t - -\mathrm{DI}_t\right|}
-{+\mathrm{DI}_t + -\mathrm{DI}_t}$$
+Applies the same Wilder running sum $S_t$ to raw $-\mathrm{DM}_t$. Lookback is
+$n - 1$.
 
-`adx` is Wilder's average of `dx`, and
+**Source / Reference.** Wilder (1978); TA-Lib `MINUS_DM` (`ta_MINUS_DM.c`).
+
+### PLUS_DI — Plus Directional Indicator (+DI)
+
+$$+\mathrm{DI}_t = 100 \cdot \frac{S^{+\mathrm{DM}}_t}{S^{\mathrm{TR}}_t}$$
+
+where $S$ is Wilder's running sum. Lookback is $n$ (one additional smoothing
+step beyond `plus_dm`). Zero range sum reports `0.0`.
+
+**Source / Reference.** Wilder (1978); TA-Lib `PLUS_DI` (`ta_PLUS_DI.c`).
+
+### MINUS_DI — Minus Directional Indicator (-DI)
+
+$$-\mathrm{DI}_t = 100 \cdot \frac{S^{-\mathrm{DM}}_t}{S^{\mathrm{TR}}_t}$$
+
+Lookback is $n$. Zero range sum reports `0.0`.
+
+**Source / Reference.** Wilder (1978); TA-Lib `MINUS_DI` (`ta_MINUS_DI.c`).
+
+### DX — Directional Movement Index
+
+$$\mathrm{DX}_t = 100 \cdot \frac{\left|+\mathrm{DI}_t - (-\mathrm{DI}_t)\right|}{+\mathrm{DI}_t + (-\mathrm{DI}_t)}$$
+
+Lookback is $n$. Zero denominator reports `0.0`.
+
+**Source / Reference.** Wilder (1978); TA-Lib `DX` (`ta_DX.c`).
+
+### ADXR — Average Directional Movement Index Rating
 
 $$\mathrm{ADXR}_t = \frac{\mathrm{ADX}_t + \mathrm{ADX}_{t-(n-1)}}{2}$$
 
-with a lookback of $3n - 2$.
+Lookback is $3n - 2$.
 
 **Degenerate windows.** A zero range sum makes the indicators report `0.0`.
-TA-Lib instead holds the previous ADX unchanged in that case; this is the one
-deliberate divergence in the family.
+TA-Lib instead holds the previous ADX unchanged in that case; this is a
+deliberate divergence noted in `KNOWLEDGE.md`.
 
-**Implementation.** `_wilder_sum` reproduces the $n-1$ seed by rewriting the
-input so that the seed row carries `rolling_sum(n - 1) / n` and then running
-`ewm_mean(alpha=1/n)`, multiplying the result back by $n$. `window == 1`
-short-circuits to the raw movement, matching TA-Lib's unsmoothed special case.
+**Source / Reference.** Wilder (1978); TA-Lib `ADXR` (`ta_ADXR.c`).
 
-### AROON and AROONOSC
+### AROON — Aroon Indicator
 
-$$\mathrm{up}_t = \frac{100}{n}\left(n - \text{bars since the window high}\right),
-\qquad \mathrm{down}_t = \frac{100}{n}\left(n - \text{bars since the window low}\right)$$
+$$\mathrm{up}_t = \frac{100}{n}\left(n - \arg\min_{0 \le k \le n}\bigl\{k : H_{t-k} = \max_{0 \le j \le n} H_{t-j}\bigr\}\right)$$
 
-The window spans the last $n$ bars **plus** today, so $n+1$ rows. `up` reaches
-`100` on the bar that sets a new high and decays by $100/n$ per bar since. A
-reading says nothing about the size of a move, only its freshness.
-`aroonosc` is `up - down`.
+$$\mathrm{down}_t = \frac{100}{n}\left(n - \arg\min_{0 \le k \le n}\bigl\{k : L_{t-k} = \min_{0 \le j \le n} L_{t-j}\bigr\}\right)$$
 
-Repeated extremes count from the **most recent** occurrence, matching TA-Lib's
-`<=`/`>=` tie handling. The implementation finds the distance with a chain of
-$n+1$ shifted equality tests against the rolling extreme, which is exact because
-the rolling extreme is literally one of the values in the window.
+The window spans $n + 1$ bars (the last $n$ bars **plus** today). `up` reaches
+`100` on a new high and decays by $100/n$ per bar since. Repeated extremes
+count from the **most recent** occurrence, matching TA-Lib's `<=`/`>=` tie
+handling. Lookback is $n$.
+
+**Source / Reference.** Tushar Chande, *The New Technical Trader* (1994) / "A Time Price Oscillator," *Stocks & Commodities* (Sep 1995); TA-Lib `AROON` (`ta_AROON.c`).
+
+### AROONOSC — Aroon Oscillator
+
+$$\mathrm{AROONOSC}_t = \mathrm{up}_t - \mathrm{down}_t \in [-100, 100]$$
+
+Lookback is $n$.
+
+**Source / Reference.** Tushar Chande (1995); TA-Lib `AROONOSC` (`ta_AROONOSC.c`).
 
 ### VORTEX — Vortex Indicator
 
-$$\mathrm{VI}^{+}_t = \frac{\sum_{i<n}\left|H_{t-i} - L_{t-i-1}\right|}
-{\sum_{i<n}\mathrm{TR}_{t-i}}, \qquad
-\mathrm{VI}^{-}_t = \frac{\sum_{i<n}\left|L_{t-i} - H_{t-i-1}\right|}
-{\sum_{i<n}\mathrm{TR}_{t-i}}$$
+$$\mathrm{VI}^{+}_t = \frac{\sum_{i=0}^{n-1}\left|H_{t-i} - L_{t-i-1}\right|}
+{\sum_{i=0}^{n-1}\mathrm{TR}_{t-i}}, \qquad
+\mathrm{VI}^{-}_t = \frac{\sum_{i=0}^{n-1}\left|L_{t-i} - H_{t-i-1}\right|}
+{\sum_{i=0}^{n-1}\mathrm{TR}_{t-i}}$$
 
-`plus` measures the ground covered from the previous low up to today's high and
-`minus` the reverse, each against true range, so the lines cross when one
-direction starts covering more ground than the other. Both fields share the
-warm-up of $n$, and a window with no range reports `0.0`.
+Returns a struct of `plus` ($\mathrm{VI}^+$) and `minus` ($\mathrm{VI}^-$). Both
+fields share warm-up $n$; a window with zero summed true range reports `0.0`.
+
+**Source / Reference.** Botes & Siepman, "The Vortex Indicator," *Technical Analysis of Stocks & Commodities* (Jan 2010); StockCharts ChartSchool. *(Not in TA-Lib.)*

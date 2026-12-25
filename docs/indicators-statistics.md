@@ -9,131 +9,147 @@ action: they fit a line, measure a spread, or compare two series. They live in
 
 `polars_talibs.statistic.dispersion`.
 
-### `var(column, window=5)`
+### VAR — Variance (Population)
 
-The population variance of the window, the window divided by in full rather
-than by `window - 1`:
+Population variance of the window (divided by $n$, not $n - 1$):
 
-```
-mean    = rolling_mean(x, window)
-squares = rolling_mean(x * x, window)
-var     = squares - mean^2
-```
+$$\mu_t = \frac{1}{n}\sum_{i=0}^{n-1} P_{t-i}, \qquad
+\mathrm{VAR}_t = \max\!\left(\frac{1}{n}\sum_{i=0}^{n-1} P_{t-i}^2 - \mu_t^2,\ 0\right)$$
 
-Computing it as the mean of squares minus the square of the mean is TA-Lib's
-form and needs one pass, but it can land a hair below zero when every value in
-the window is nearly identical; the result is clipped at zero.
+The single-pass identity can land marginally below zero when values are nearly
+identical, so the result is clipped at zero. Leading nulls: $n - 1$. Default
+$n = 5$.
 
-Leading nulls: `window - 1`.
+TA-Lib's `VAR` accepts an `optInNbDev` argument and ignores it; `var` omits
+that parameter.
 
-TA-Lib's `VAR` accepts an `optInNbDev` argument and ignores it. Rather than
-carry a parameter that does nothing, `var` omits it; use `stddev` when a
-multiple is wanted.
+**Source / Reference.** Classical population variance; TA-Lib `VAR` (`ta_VAR.c`).
 
-### `stddev(column, window=5, nbdev=1.0)`
+### STDDEV — Standard Deviation (Population, Scaled)
 
-`sqrt(var) * nbdev`. `nbdev` is the band width Bollinger Bands and similar
-envelopes ask for: `2.0` returns two standard deviations.
+$$\mathrm{STDDEV}_t = \mathrm{nbdev} \cdot \sqrt{\mathrm{VAR}_t}$$
 
-Leading nulls: `window - 1`.
+where `nbdev` (default `1.0`) scales the population standard deviation (e.g.,
+`2.0` for two standard deviations). Leading nulls: $n - 1$. Default $n = 5$.
 
-### `zscore(column, window=20, ddof=0)`
+**Source / Reference.** Classical population standard deviation; TA-Lib `STDDEV` (`ta_STDDEV.c`).
+
+### ZSCORE — Standard Score (Z-Score)
 
 How far the current value sits from its own rolling mean, measured in standard
 deviations:
 
-```
-zscore = (x - rolling_mean(x, window)) / rolling_stddev(x, window)
-```
+$$\mu_t = \frac{1}{n}\sum_{i=0}^{n-1} P_{t-i}, \qquad
+\sigma_t = \sqrt{\frac{1}{n - \mathrm{ddof}}\sum_{i=0}^{n-1}\left(P_{t-i} - \mu_t\right)^2}$$
 
-Both the mean and the standard deviation are taken over the same window, so the
-score says where the latest bar falls within its recent history: `0` is the
-average, `2` is two standard deviations above it.
+$$\mathrm{ZSCORE}_t = \begin{cases}
+\dfrac{P_t - \mu_t}{\sigma_t} & \text{if } \sigma_t > 0 \\[2mm]
+\text{null} & \text{otherwise}
+\end{cases}$$
 
-`ddof` chooses the divisor behind the standard deviation. `0`, the default,
-divides by `window` for the population figure, matching `var` and `stddev`; `1`
-divides by `window - 1` for the sample figure, which scales every score by
-`sqrt((window - 1) / window)`.
+`ddof=0` (default) uses population standard deviation; `ddof=1` uses sample
+standard deviation. A constant window (including `window=1`) yields `null`.
+Leading nulls: $n - 1$. Default $n = 20$.
 
-A window whose values never move has no spread and no meaningful score, so the
-row is null rather than `0.0`. This differs from `correl` and `beta`, which
-report `0.0` in the same situation: there a flat input still says something
-about the relationship between two series, whereas here the division simply has
-no answer. A `window` of `1` is flat by definition and yields nulls throughout.
-
-Leading nulls: `window - 1`.
-
-TA-Lib has no `ZSCORE`.
+**Source / Reference.** Standard statistical z-score. *(Not in TA-Lib.)*
 
 ## Correlation
 
 `polars_talibs.statistic.correlation`.
 
-### `correl(first, second, window=30)`
+### CORREL — Pearson's Correlation Coefficient
 
-Pearson's correlation coefficient over the window:
+Let $S_x, S_y, S_{xx}, S_{yy}, S_{xy}$ denote rolling sums over window $n$ of
+$x$, $y$, $x^2$, $y^2$, and $xy$:
 
-```
-cov    = Sxy - Sx * Sy / n
-spread = (Sxx - Sx^2 / n) * (Syy - Sy^2 / n)
-r      = cov / sqrt(spread)
-```
+$$\mathrm{cov}_t = S_{xy} - \frac{S_x S_y}{n}, \qquad
+\mathrm{spread}_t = \left(S_{xx} - \frac{S_x^2}{n}\right)\left(S_{yy} - \frac{S_y^2}{n}\right)$$
 
-where each `S` is a rolling sum over `n = window` rows. It measures the
-strength of a straight-line relationship only, not its slope: `1` and `-1` mean
-the points fall exactly on a rising or falling line, however steep. A window in
-which either series never moves collapses `spread` to zero and reports `0.0`.
+$$r_t = \begin{cases}
+\dfrac{\mathrm{cov}_t}{\sqrt{\mathrm{spread}_t}} & \text{if } \mathrm{spread}_t > 0 \\[2mm]
+0.0 & \text{otherwise}
+\end{cases}$$
 
-Leading nulls: `window - 1`.
+Bounded in $[-1, 1]$. Leading nulls: $n - 1$. Default $n = 30$.
 
-### `beta(asset, market, window=5)`
+**Source / Reference.** Karl Pearson (1895); TA-Lib `CORREL` (`ta_CORREL.c`).
 
-Both series are reduced to simple returns, `(x[t] - x[t-1]) / x[t-1]`, with a
-zero previous value yielding a zero return rather than a division. The slope of
-a line fitted through the resulting pairs is reported, with the *reference*
-series on the x axis:
+### BETA — Beta (Systematic Risk / Return Slope)
 
-```
-beta = (n * Sxy - Sx * Sy) / (n * Sxx - Sx^2)
-```
+Both series are converted to simple returns:
 
-where `x` holds the reference returns and `y` the asset's. `1` means the asset
-matched the reference move for move; above `1` it amplified it. A reference
-that never moves reports `0.0`.
+$$x_t = \frac{M_t - M_{t-1}}{M_{t-1}}, \qquad
+y_t = \frac{A_t - A_{t-1}}{A_{t-1}}$$
 
-Leading nulls: `window`, since one bar is consumed turning prices into returns.
+where $M$ is `market` (benchmark) and $A$ is `asset`, with a zero previous
+value yielding a `0.0` return. With rolling sums over window $n$:
 
-TA-Lib's `BETA` puts its *first* argument on the x axis while documenting that
-argument as the stock, which inverts the conventional definition. `beta` keeps
-the conventional one: the denominator is always the spread of `market`.
+$$\beta_t = \begin{cases}
+\dfrac{n S_{xy} - S_x S_y}{n S_{xx} - S_x^2} & \text{if } n S_{xx} - S_x^2 > 0 \\[2mm]
+0.0 & \text{otherwise}
+\end{cases}$$
 
-## Linear regression
+Leading nulls: $n$ (one bar consumed converting prices to returns). Default
+$n = 5$.
 
-`polars_talibs.statistic.regression`. All five fit the same least-squares line
-through the window, with the oldest bar at `x = 0` and the newest at
-`x = window - 1`, and differ only in what they read off it. `window` must be at
-least `2`; one point does not determine a line.
+> **Canonical / TA-Lib note.** TA-Lib's `TA_BETA(inReal0, inReal1)` places
+> `inReal0` (benchmark) on the $x$-axis and `inReal1` (stock) on the $y$-axis.
+> `polars_talibs.beta(asset, market)` keeps the conventional financial call
+> order while placing `market` on the $x$-axis.
 
-With `n = window`, `Sy` the rolling sum of the values and `Sjy` the rolling sum
-weighted by position within the window:
+**Source / Reference.** Sharpe, CAPM (1964); TA-Lib `BETA` (`ta_BETA.c`).
 
-```
-slope     = 12 * (Sjy - Sy * (n - 1) / 2) / (n * (n - 1) * (n + 1))
-intercept = Sy / n - slope * (n - 1) / 2
-```
+## Linear Regression
 
-| Function | Reads | Value |
-| -------- | ----- | ----- |
-| `linearreg_slope(column, window=14)` | the gradient | `slope` |
-| `linearreg_intercept(column, window=14)` | the line at the window's first bar | `intercept` |
-| `linearreg(column, window=14)` | the line at the current bar | `intercept + slope * (window - 1)` |
-| `tsf(column, window=14)` | the line one bar past the window | `intercept + slope * window` |
-| `linearreg_angle(column, window=14)` | the gradient in degrees | `atan(slope) * 180 / pi` |
+`polars_talibs.statistic.regression`. All five functions fit the same
+ordinary least-squares line through the window with oldest bar at $j = 0$ and
+newest bar at $j = n - 1$ (`window >= 2`):
 
-`tsf` therefore leads `linearreg` by exactly one slope step.
+$$S_y = \sum_{j=0}^{n-1} P_{t-(n-1)+j}, \qquad
+S_{jy} = \sum_{j=0}^{n-1} j\,P_{t-(n-1)+j}$$
 
-`linearreg_angle` depends on the input's scale, since one bar on the horizontal
-axis is compared against one price unit on the vertical: the same series quoted
-in cents tilts far more steeply than quoted in dollars.
+$$m_t = \frac{12\left(S_{jy} - S_y\,\dfrac{n - 1}{2}\right)}{n(n - 1)(n + 1)},
+\qquad
+b_t = \frac{S_y}{n} - m_t\,\frac{n - 1}{2}$$
 
-Leading nulls: `window - 1` for all five.
+Leading nulls: $n - 1$ for all five. Default $n = 14$.
+
+### LINEARREG — Linear Regression
+
+$$\mathrm{LINEARREG}_t = b_t + m_t(n - 1)$$
+
+Fitted line evaluated at the current bar ($j = n - 1$).
+
+**Source / Reference.** Ordinary least squares; TA-Lib `LINEARREG` (`ta_LINEARREG.c`).
+
+### LINEARREG_SLOPE — Linear Regression Slope
+
+$$\mathrm{LINEARREG\_SLOPE}_t = m_t$$
+
+Rate of change (gradient) per bar.
+
+**Source / Reference.** Ordinary least squares; TA-Lib `LINEARREG_SLOPE` (`ta_LINEARREG_SLOPE.c`).
+
+### LINEARREG_INTERCEPT — Linear Regression Intercept
+
+$$\mathrm{LINEARREG\_INTERCEPT}_t = b_t$$
+
+Fitted line evaluated at the window's first bar ($j = 0$).
+
+**Source / Reference.** Ordinary least squares; TA-Lib `LINEARREG_INTERCEPT` (`ta_LINEARREG_INTERCEPT.c`).
+
+### LINEARREG_ANGLE — Linear Regression Angle
+
+$$\mathrm{LINEARREG\_ANGLE}_t = \arctan(m_t) \cdot \frac{180^\circ}{\pi}$$
+
+Slope angle in **degrees**. Depends on the vertical scale of the input.
+
+**Source / Reference.** Ordinary least squares; TA-Lib `LINEARREG_ANGLE` (`ta_LINEARREG_ANGLE.c`).
+
+### TSF — Time Series Forecast
+
+$$\mathrm{TSF}_t = b_t + m_t\,n = \mathrm{LINEARREG}_t + m_t$$
+
+Fitted line extrapolated one bar past the end of the window ($j = n$).
+
+**Source / Reference.** Ordinary least squares; TA-Lib `TSF` (`ta_TSF.c`).
