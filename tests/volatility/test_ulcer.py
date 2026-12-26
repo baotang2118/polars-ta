@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, constant, frame, ramp_down, ramp_up
 from pytest import mark, raises
 
-from polars_talibs import ulcer
+from belugas import ulcer
 
 LENGTH: int = 60
 BARS: pl.DataFrame = frame(close=CLOSE[:LENGTH])

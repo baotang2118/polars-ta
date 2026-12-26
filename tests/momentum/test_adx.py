@@ -15,7 +15,7 @@ from _data import (
 )
 from pytest import approx, mark, raises
 
-from polars_talibs import adx
+from belugas import adx
 
 
 def evaluate(expr: pl.Expr, data: pl.DataFrame | None = None) -> pl.DataFrame:

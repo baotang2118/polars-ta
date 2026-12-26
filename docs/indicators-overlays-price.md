@@ -20,7 +20,7 @@ where $k$ is `num_std`, defaulting to `2.0`.
 
 ```python
 import polars as pl
-from polars_talibs import bbands
+from belugas import bbands
 
 df = pl.DataFrame({"close": [1.0, 3.0, 2.0, 6.0, 5.0]})
 df.with_columns(bbands("close", 3).alias("bb")).unnest("bb")
@@ -61,7 +61,7 @@ A close at the upper edge is a new $n$-bar high — the classic breakout entry o
 the Turtle trading system.
 
 ```python
-from polars_talibs import donchian
+from belugas import donchian
 
 ohlc.with_columns(donchian("high", "low", 20).alias("dc")).unnest("dc")
 ```
@@ -91,7 +91,7 @@ with $n$ = `window` (default 20), $m$ = `atr_window` (default 10), and $k$ =
 `multiplier` (default 2.0).
 
 ```python
-from polars_talibs import keltner
+from belugas import keltner
 
 ohlc.with_columns(keltner("high", "low", "close", 20).alias("kc")).unnest("kc")
 ```
@@ -160,7 +160,7 @@ d_{t-1} & \text{otherwise}
 \end{cases}$$
 
 ```python
-from polars_talibs import supertrend
+from belugas import supertrend
 
 ohlc.with_columns(supertrend("high", "low", "close", 10, 3.0).alias("st")).unnest("st")
 ```
@@ -195,7 +195,7 @@ $d = 26$. The region between `span_a` and `span_b` is the *cloud* (kumo); price
 above the cloud is bullish, below is bearish.
 
 ```python
-from polars_talibs import ichimoku
+from belugas import ichimoku
 
 ohlc.with_columns(ichimoku("high", "low", "close").alias("ich")).unnest("ich")
 ```

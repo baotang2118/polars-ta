@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, constant, with_null
 from pytest import approx, mark, raises
 
-from polars_talibs import (
+from belugas import (
     ht_dcperiod,
     ht_dcphase,
     ht_phasor,
@@ -14,7 +14,7 @@ from polars_talibs import (
     ht_trendmode,
     mama,
 )
-from polars_talibs._hilbert import LONG_LOOKBACK, SHORT_LOOKBACK
+from belugas._hilbert import LONG_LOOKBACK, SHORT_LOOKBACK
 
 VALUES: list[float] = CLOSE
 BARS: pl.DataFrame = pl.DataFrame({"close": VALUES})
@@ -243,7 +243,7 @@ class TestMama:
         assert quick_error < slow_error
 
     def test_dispatcher_exposes_the_mama_line(self) -> None:
-        from polars_talibs import ma
+        from belugas import ma
 
         assert_values_equal(
             column(ma("close", ma_type="mama")), unnest(mama("close"))["mama"]

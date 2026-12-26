@@ -1,7 +1,7 @@
 # Candlestick Pattern Mathematical Reference
 
 Formal geometric/mathematical recognition conditions for all 61 candlestick
-pattern recognisers in `polars_talibs.pattern`. For output codes, warm-up
+pattern recognisers in `belugas.pattern`. For output codes, warm-up
 rules, penetration defaults, and usage examples, see [patterns.md](patterns.md).
 
 ## Shared Notation & Thresholds
@@ -34,7 +34,7 @@ TA-Lib's `CandleSettings`):
 - $\mathrm{Far}(x, y, t): |x - y| \ge 0.6\,\overline{R}_{t,5}$
 - $\mathrm{Equal}(x, y, t): |x - y| \le 0.05\,\overline{R}_{t,5}$
 
-> **Trend-context note.** None of the recognisers in `polars_talibs.pattern`
+> **Trend-context note.** None of the recognisers in `belugas.pattern`
 > evaluate the prior trend; where traditional candlestick literature mentions
 > "in an uptrend" or "in a downtrend," that condition is omitted by design.
 

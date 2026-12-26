@@ -6,9 +6,9 @@ from _assertions import assert_values_equal
 from _data import CLOSE, constant, with_null
 from pytest import mark, raises
 
-from polars_talibs import kama, ma, mavp, sma, t3, trima
-from polars_talibs.overlay import MA_TYPES
-from polars_talibs.overlay.dispatch import MaType
+from belugas import kama, ma, mavp, sma, t3, trima
+from belugas.overlay import MA_TYPES
+from belugas.overlay.dispatch import MaType
 
 VALUES: list[float] = CLOSE[:80]
 
@@ -123,7 +123,7 @@ class TestT3:
         assert result[lookback] is not None
 
     def test_zero_vfactor_is_the_third_ema_pass(self) -> None:
-        from polars_talibs.overlay.ma import _ema_expr
+        from belugas.overlay.ma import _ema_expr
 
         alpha = 2.0 / 6.0
         stage = pl.col("close")

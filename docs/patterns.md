@@ -2,7 +2,7 @@
 
 Candlestick recognisers read the shape of a bar and the bars before it and
 report whether a named formation has just completed. They live in
-`polars_talibs.pattern` and are re-exported from the package root. Every one takes
+`belugas.pattern` and are re-exported from the package root. Every one takes
 `(open_, high, low, close)` as column names or expressions and returns a
 `pl.Expr`, like any other indicator; see [indicators.md](indicators.md) for the
 conventions they share with the rest of the library.
@@ -164,7 +164,7 @@ an earlier body a later close must reach into. TA-Lib's defaults are kept:
 ```python
 import polars as pl
 
-from polars_talibs import cdlengulfing, cdlhammer, cdlmorningstar
+from belugas import cdlengulfing, cdlhammer, cdlmorningstar
 
 signals = bars.select(
     cdlengulfing("open", "high", "low", "close").alias("engulfing"),

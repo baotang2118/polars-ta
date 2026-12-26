@@ -9,7 +9,7 @@ Run with:
 
 import polars as pl
 
-from polars_talibs import sma
+from belugas import sma
 
 close = pl.Series("close", [10.0, 11.0, 12.0, 11.5, 13.0, 14.0])
 

@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, constant, frame, ramp_up
 from pytest import approx, raises
 
-from polars_talibs import cumulative_return, daily_log_return, daily_return
+from belugas import cumulative_return, daily_log_return, daily_return
 
 LENGTH: int = 60
 BARS: pl.DataFrame = frame(close=CLOSE[:LENGTH])

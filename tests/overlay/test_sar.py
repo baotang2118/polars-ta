@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import HIGH, LOW, ramp_down, ramp_up
 from pytest import mark, raises
 
-from polars_talibs import sar, sarext
+from belugas import sar, sarext
 
 LENGTH: int = 80
 BARS: pl.DataFrame = pl.DataFrame({"high": HIGH[:LENGTH], "low": LOW[:LENGTH]})

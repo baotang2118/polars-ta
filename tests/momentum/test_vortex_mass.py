@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, constant, frame, ramp_up
 from pytest import approx, mark, raises
 
-from polars_talibs import mass, vortex
+from belugas import mass, vortex
 
 LENGTH: int = 60
 BARS: pl.DataFrame = frame(close=CLOSE[:LENGTH])

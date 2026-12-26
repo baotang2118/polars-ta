@@ -29,7 +29,7 @@ $100 - \dfrac{100}{1 + \bar{G}_t/\bar{L}_t}$ without dividing by zero when
 $\bar{L}_t = 0$.
 
 ```python
-from polars_talibs import rsi
+from belugas import rsi
 
 df.with_columns(rsi("close", 14).alias("rsi_14"))
 ```
@@ -94,7 +94,7 @@ $$\mathrm{MFI}_t = \begin{cases}
 Unlike RSI, MFI uses plain **rolling sums**, not Wilder smoothing.
 
 ```python
-from polars_talibs import mfi
+from belugas import mfi
 
 df.with_columns(mfi("high", "low", "close", "volume", 14).alias("mfi_14"))
 ```
@@ -108,7 +108,7 @@ TA-Lib.
 windows.
 
 **Difference from TA-Lib.** TA-Lib treats a typical-price move as "no movement"
-when it falls inside a relative epsilon dead-zone. `polars_talibs` compares
+when it falls inside a relative epsilon dead-zone. `belugas` compares
 against exact zero instead.
 
 **Source / Reference.** Quong & Soudack (1989); StockCharts ChartSchool; TA-Lib `MFI` (`ta_MFI.c`).
@@ -131,7 +131,7 @@ $$\%K_t = \mathrm{SMA}_k(\mathrm{FastK})_t, \qquad
 
 ```python
 import polars as pl
-from polars_talibs import stoch
+from belugas import stoch
 
 ohlc.with_columns(stoch("high", "low", "close", 5, 3, 3).alias("st")).unnest("st")
 ```
@@ -202,7 +202,7 @@ The constant $0.015$ is Lambert's, chosen so that roughly 70–80% of readings
 land in $[-100, 100]$. Unlike RSI or MFI, CCI is **unbounded**.
 
 ```python
-from polars_talibs import cci
+from belugas import cci
 
 ohlc.with_columns(cci("high", "low", "close", 14).alias("cci_14"))
 ```

@@ -6,7 +6,7 @@ from _assertions import assert_values_equal
 from _data import HAND_CHECKED, WILDER_CLOSE, constant, ramp_down, ramp_up
 from pytest import approx, mark, raises
 
-from polars_talibs import rsi
+from belugas import rsi
 
 VALUES: list[float] = HAND_CHECKED[:10]
 NULL_VALUES: list[float | None] = [1.0, 2.0, None, 4.0, 5.0, 6.0, 7.0, 8.0]

@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, ramp_up
 from pytest import approx, mark, raises
 
-from polars_talibs import ema, macd
+from belugas import ema, macd
 
 VALUES: list[float] = CLOSE
 

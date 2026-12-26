@@ -35,7 +35,7 @@ calls work identically on `DataFrame` and `LazyFrame` and compose directly:
 
 ```python
 import polars as pl
-from polars_talibs import bbands, ema, sma
+from belugas import bbands, ema, sma
 
 out = df.with_columns(
     sma("close", 3).alias("sma_3"),

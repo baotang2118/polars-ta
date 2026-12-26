@@ -5,8 +5,8 @@ from _assertions import assert_values_equal
 from _data import frame
 from pytest import raises
 
-from polars_talibs._common import to_exprs
-from polars_talibs.pattern._candles import (
+from belugas._common import to_exprs
+from belugas.pattern._candles import (
     BODY_DOJI,
     BODY_LONG,
     EQUAL,

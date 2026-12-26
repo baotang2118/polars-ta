@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, constant, frame, frame_from, with_null
 from pytest import approx, mark, raises
 
-from polars_talibs import atr, true_range
+from belugas import atr, true_range
 
 # Frozen expectations: the warm-up plus the first live bars.
 # fmt: off

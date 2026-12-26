@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, OPEN, constant, frame, ramp_up
 from pytest import mark, raises
 
-from polars_talibs import fisher, fosc, qstick, tsf, vhf
+from belugas import fisher, fosc, qstick, tsf, vhf
 
 LENGTH: int = 60
 BARS: pl.DataFrame = frame(

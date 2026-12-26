@@ -7,7 +7,7 @@ Run with:
 
 import polars as pl
 
-from polars_talibs import ema, sma
+from belugas import ema, sma
 
 # 1. Build a frame. In practice use pl.read_csv("prices.csv") or pl.read_parquet(...).
 prices = pl.DataFrame(

@@ -2,12 +2,12 @@
 
 Statistical measures summarise a window of values rather than reading price
 action: they fit a line, measure a spread, or compare two series. They live in
-`polars_talibs.statistic` and are re-exported from the package root. See
+`belugas.statistic` and are re-exported from the package root. See
 [indicators.md](indicators.md) for the conventions every function here shares.
 
 ## Dispersion
 
-`polars_talibs.statistic.dispersion`.
+`belugas.statistic.dispersion`.
 
 ### VAR — Variance (Population)
 
@@ -55,7 +55,7 @@ Leading nulls: $n - 1$. Default $n = 20$.
 
 ## Correlation
 
-`polars_talibs.statistic.correlation`.
+`belugas.statistic.correlation`.
 
 ### CORREL — Pearson's Correlation Coefficient
 
@@ -94,14 +94,14 @@ $n = 5$.
 
 > **Canonical / TA-Lib note.** TA-Lib's `TA_BETA(inReal0, inReal1)` places
 > `inReal0` (benchmark) on the $x$-axis and `inReal1` (stock) on the $y$-axis.
-> `polars_talibs.beta(asset, market)` keeps the conventional financial call
+> `belugas.beta(asset, market)` keeps the conventional financial call
 > order while placing `market` on the $x$-axis.
 
 **Source / Reference.** Sharpe, CAPM (1964); TA-Lib `BETA` (`ta_BETA.c`).
 
 ## Linear Regression
 
-`polars_talibs.statistic.regression`. All five functions fit the same
+`belugas.statistic.regression`. All five functions fit the same
 ordinary least-squares line through the window with oldest bar at $j = 0$ and
 newest bar at $j = n - 1$ (`window >= 2`):
 

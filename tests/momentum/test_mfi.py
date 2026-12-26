@@ -15,7 +15,7 @@ from _data import (
 )
 from pytest import mark, raises
 
-from polars_talibs import mfi
+from belugas import mfi
 
 # Frozen expectations: the warm-up plus the first live bars.
 # fmt: off

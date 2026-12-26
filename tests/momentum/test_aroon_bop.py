@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import HIGH, LOW, OPEN, constant, frame, ramp_down, ramp_up
 from pytest import mark, raises
 
-from polars_talibs import aroon, aroonosc, bop
+from belugas import aroon, aroonosc, bop
 
 LENGTH: int = 60
 

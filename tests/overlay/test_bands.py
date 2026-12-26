@@ -6,7 +6,7 @@ from _assertions import assert_values_equal
 from _data import HAND_CHECKED, constant, ramp_up
 from pytest import approx, raises
 
-from polars_talibs import bbands
+from belugas import bbands
 
 # The literal expectations below were worked out against this exact series.
 VALUES: list[float] = HAND_CHECKED[:8]

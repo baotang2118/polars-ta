@@ -15,7 +15,7 @@ price change only as fast as that change enters and then leaves the window.
 
 ```python
 import polars as pl
-from polars_talibs import sma
+from belugas import sma
 
 df = pl.DataFrame({"close": [1.0, 3.0, 2.0, 6.0, 5.0]})
 df.with_columns(sma("close", 3).alias("sma_3"))
@@ -52,7 +52,7 @@ still forgetting a value completely once it leaves the window — unlike an EMA,
 whose weights never reach zero.
 
 ```python
-from polars_talibs import wma
+from belugas import wma
 
 df.with_columns(wma("close", 3).alias("wma_3"))
 ```
@@ -92,7 +92,7 @@ $0 < \alpha \le 1$. Larger $\alpha$ means faster response to new values;
 $\alpha = 1$ reduces the EMA to the input itself.
 
 Because the recursion has no natural starting point, implementations differ in
-how they seed it. `polars_talibs` exposes all three common conventions through the
+how they seed it. `belugas` exposes all three common conventions through the
 `mode` argument.
 
 ### `mode="talib"` (default)
@@ -106,7 +106,7 @@ $$\mathrm{EMA}_{n-1} = \frac{1}{n}\sum_{i=0}^{n-1} P_i, \qquad
 This matches TA-Lib's `EMA`.
 
 ```python
-from polars_talibs import ema
+from belugas import ema
 
 df.with_columns(ema("close", 3).alias("ema_3"))
 ```
@@ -177,7 +177,7 @@ Both passes use the same $n$ and the same $\alpha$. The result is faster than a
 plain EMA at the cost of overshooting sharp moves.
 
 ```python
-from polars_talibs import dema
+from belugas import dema
 
 df.with_columns(dema("close", 3).alias("dema_3"))
 ```
@@ -216,7 +216,7 @@ The coefficients $3, -3, 1$ come from expanding $1 - (1 - E)^3$, where $E$ is
 the EMA operator; DEMA is the same expansion truncated at two terms.
 
 ```python
-from polars_talibs import tema
+from belugas import tema
 
 df.with_columns(tema("close", 3).alias("tema_3"))
 ```
@@ -458,7 +458,7 @@ follower whose crossings with `mama` are the usual signal. Returns a struct of
 ## MA — Moving Average (Dispatched)
 
 `ma(column, window=30, *, ma_type="sma")` selects one of
-`polars_talibs.MA_TYPES` at runtime:
+`belugas.MA_TYPES` at runtime:
 
 $$\mathrm{MA}_t(P, n, \tau) = \mathrm{MA}^{(\tau)}_t(P, n), \qquad
 \tau \in \{\texttt{sma}, \texttt{ema}, \texttt{wma}, \texttt{dema}, \texttt{tema}, \texttt{trima}, \texttt{kama}, \texttt{mama}, \texttt{t3}\}$$

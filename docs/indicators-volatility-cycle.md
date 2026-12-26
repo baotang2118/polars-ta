@@ -28,7 +28,7 @@ Warm-up is $n$ leading nulls, matching TA-Lib.
 
 ```python
 import polars as pl
-from polars_talibs import atr, true_range
+from belugas import atr, true_range
 
 ohlc.with_columns(
     true_range("high", "low", "close").alias("tr"),
@@ -85,7 +85,7 @@ year). Warm-up is $n$; zero $P_{t-1}$ reports a `0.0` return.
 
 John Ehlers' digital signal-processing indicators derive `ht_dcperiod`,
 `ht_dcphase`, `ht_phasor`, `ht_sine`, `ht_trendmode`, `ht_trendline`, and
-`mama` from a single shared recursion in `polars_talibs/_hilbert.py`:
+`mama` from a single shared recursion in `belugas/_hilbert.py`:
 
 1. **Four-period weighted price smoother:**
    $$W_t = \frac{4P_t + 3P_{t-1} + 2P_{t-2} + P_{t-3}}{10}$$

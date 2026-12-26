@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from _formations import Bar, score
 
-from polars_talibs import (
+from belugas import (
     cdlbelthold,
     cdlclosingmarubozu,
     cdlcounterattack,

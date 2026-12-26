@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, constant, frame
 from pytest import mark, raises
 
-from polars_talibs import annualized_volatility, cvi
+from belugas import annualized_volatility, cvi
 
 LENGTH: int = 60
 BARS: pl.DataFrame = frame(high=HIGH[:LENGTH], low=LOW[:LENGTH], close=CLOSE[:LENGTH])

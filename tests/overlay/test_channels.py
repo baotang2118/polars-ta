@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, constant, frame, frame_from, ramp_up, with_null
 from pytest import approx, mark, raises
 
-from polars_talibs import atr, donchian, ema, keltner
+from belugas import atr, donchian, ema, keltner
 
 # Frozen expectations: each table covers the warm-up plus the first live bars.
 # fmt: off

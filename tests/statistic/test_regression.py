@@ -6,7 +6,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, constant, ramp_down, ramp_up
 from pytest import mark, raises
 
-from polars_talibs import (
+from belugas import (
     linearreg,
     linearreg_angle,
     linearreg_intercept,

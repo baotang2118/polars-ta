@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, OPEN, frame
 from pytest import raises
 
-from polars_talibs import avgprice, medprice, typprice, wclprice
+from belugas import avgprice, medprice, typprice, wclprice
 
 BARS: pl.DataFrame = pl.DataFrame(
     {

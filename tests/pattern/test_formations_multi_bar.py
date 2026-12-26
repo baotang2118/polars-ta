@@ -2,7 +2,7 @@
 
 from _formations import BASELINE, Bar, score
 
-from polars_talibs import (
+from belugas import (
     cdl2crows,
     cdl3blackcrows,
     cdl3inside,

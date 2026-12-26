@@ -29,7 +29,7 @@ with `uv run python examples/quickstart.py`:
 ```python
 import polars as pl
 
-from polars_talibs import ema, sma
+from belugas import ema, sma
 
 # 1. Build a frame. In practice use pl.read_csv("prices.csv") or pl.read_parquet(...).
 prices = pl.DataFrame(
@@ -95,7 +95,7 @@ Swap `prices` for `prices.lazy()` and add `.collect()`. Saved as
 ```python
 import polars as pl
 
-from polars_talibs import ema, sma
+from belugas import ema, sma
 
 prices = pl.LazyFrame(
     {
@@ -140,7 +140,7 @@ struct fields into separate columns:
 
 ```python
 import polars as pl
-from polars_talibs import atr, bbands, macd, rsi, sma
+from belugas import atr, bbands, macd, rsi, sma
 
 n = 40
 close = [100 + i * 0.5 + (i % 5) * 1.3 for i in range(n)]

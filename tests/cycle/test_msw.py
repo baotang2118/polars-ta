@@ -6,7 +6,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, constant, frame
 from pytest import approx, mark, raises
 
-from polars_talibs import msw
+from belugas import msw
 
 LENGTH: int = 60
 BARS: pl.DataFrame = frame(close=CLOSE[:LENGTH])

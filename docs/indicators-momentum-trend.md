@@ -20,7 +20,7 @@ The MACD line crossing its signal line is the classic trade trigger; the
 histogram makes the size and direction of that gap visible.
 
 ```python
-from polars_talibs import macd
+from belugas import macd
 
 df.with_columns(macd("close", 12, 26, 9).alias("m")).unnest("m")
 ```
@@ -82,7 +82,7 @@ $$\mathrm{DX}_t = 100 \cdot \frac{\left|+\mathrm{DI}_t - (-\mathrm{DI}_t)\right|
 Conventionally, ADX above 25 indicates a trending market and below 20 a range.
 
 ```python
-from polars_talibs import adx
+from belugas import adx
 
 ohlc.with_columns(adx("high", "low", "close", 14).alias("a")).unnest("a")
 ```

@@ -5,7 +5,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, frame, frame_from, ramp_up, with_null
 from pytest import mark, raises
 
-from polars_talibs import supertrend
+from belugas import supertrend
 
 
 def evaluate(expr: pl.Expr, data: pl.DataFrame | None = None) -> pl.DataFrame:

@@ -4,9 +4,9 @@ import polars as pl
 from _data import frame
 from pytest import mark, raises
 
-import polars_talibs as ta
-from polars_talibs.pattern import __all__ as PATTERN_NAMES
-from polars_talibs.pattern._candles import PATTERN_DTYPE
+import belugas as ta
+from belugas.pattern import __all__ as PATTERN_NAMES
+from belugas.pattern._candles import PATTERN_DTYPE
 
 BARS: pl.DataFrame = frame()
 ALLOWED: set[int] = {-200, -100, 0, 100, 200}

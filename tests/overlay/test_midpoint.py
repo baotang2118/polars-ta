@@ -6,7 +6,7 @@ from _assertions import assert_values_equal
 from _data import CLOSE, HIGH, LOW, constant, frame, ramp_up, with_null
 from pytest import mark, raises
 
-from polars_talibs import midpoint, midprice
+from belugas import midpoint, midprice
 
 VALUES: list[float] = CLOSE[:40]
 
