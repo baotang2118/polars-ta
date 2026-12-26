@@ -3,15 +3,15 @@
 A Python technical-indicator library designed around Polars.
 
 <!-- CI Status -->
-[![CI](https://github.com/baotang2118/polars-ta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/baotang2118/polars-ta/actions/workflows/ci.yml)
+[![CI](https://github.com/baotang2118/belugas/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/baotang2118/belugas/actions/workflows/ci.yml)
 <!-- PyPI Version -->
 [![PyPI Version](https://img.shields.io/pypi/v/belugas.svg?logo=pypi&logoColor=white)](https://pypi.org/project/belugas/)
 <!-- Python Versions -->
 [![Python Versions](https://img.shields.io/pypi/pyversions/belugas.svg?logo=python&logoColor=white)](https://pypi.org/project/belugas/)
 <!-- License -->
-[![License](https://img.shields.io/github/license/baotang2118/polars-ta.svg)](LICENSE)
+[![License](https://img.shields.io/github/license/baotang2118/belugas.svg)](LICENSE)
 <!-- Code Quality & Tooling -->
-[![Coverage Status](https://img.shields.io/codecov/c/github/baotang2118/polars-ta/main.svg?logo=codecov)](https://codecov.io/gh/baotang2118/polars-ta)
+[![Coverage Status](https://img.shields.io/codecov/c/github/baotang2118/belugas/main.svg?logo=codecov)](https://codecov.io/gh/baotang2118/belugas)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 ## Install
