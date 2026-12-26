@@ -16,7 +16,7 @@ A Python technical-indicator library designed around Polars.
 
 ## Install
 
-Requires **Python 3.11+** and `polars`. Current release: `2.0.1`.
+Requires **Python 3.11+** and `polars==2.2.0`. Current release: `2.0.2`.
 
 ```sh
 pip install belugas
