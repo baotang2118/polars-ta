@@ -1,4 +1,4 @@
-# belugas
+# Belugas
 
 A Python technical-indicator library designed around Polars.
 
