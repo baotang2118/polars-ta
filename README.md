@@ -1,13 +1,13 @@
-# polars-talibs
+# belugas
 
 A Python technical-indicator library designed around Polars.
 
 <!-- CI Status -->
 [![CI](https://github.com/baotang2118/polars-ta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/baotang2118/polars-ta/actions/workflows/ci.yml)
 <!-- PyPI Version -->
-[![PyPI Version](https://img.shields.io/pypi/v/polars-talibs.svg?logo=pypi&logoColor=white)](https://pypi.org/project/polars-talibs/)
+[![PyPI Version](https://img.shields.io/pypi/v/belugas.svg?logo=pypi&logoColor=white)](https://pypi.org/project/belugas/)
 <!-- Python Versions -->
-[![Python Versions](https://img.shields.io/pypi/pyversions/polars-talibs.svg?logo=python&logoColor=white)](https://pypi.org/project/polars-talibs/)
+[![Python Versions](https://img.shields.io/pypi/pyversions/belugas.svg?logo=python&logoColor=white)](https://pypi.org/project/belugas/)
 <!-- License -->
 [![License](https://img.shields.io/github/license/baotang2118/polars-ta.svg)](LICENSE)
 <!-- Code Quality & Tooling -->
@@ -19,7 +19,7 @@ A Python technical-indicator library designed around Polars.
 Requires **Python 3.11+** and `polars`. Current release: `2.0.1`.
 
 ```sh
-pip install polars-talibs
+pip install belugas
 ```
 
 From a clone of this repository:

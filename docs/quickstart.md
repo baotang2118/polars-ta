@@ -1,6 +1,6 @@
 # Quick Start
 
-Complete walkthrough for installing and using `polars-talibs` with eager
+Complete walkthrough for installing and using `belugas` with eager
 `DataFrame`s, lazy `LazyFrame`s, struct outputs, and bare `Series` values.
 
 For the full list of indicators and formulas, see [indicators.md](indicators.md).
@@ -11,7 +11,7 @@ For the 61 candlestick patterns, see [patterns.md](patterns.md).
 Requires **Python 3.11+** and `polars`.
 
 ```sh
-pip install polars-talibs
+pip install belugas
 ```
 
 From a clone of this repository:
